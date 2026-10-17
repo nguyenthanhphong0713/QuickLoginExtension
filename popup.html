@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quick Login - PhongNT</title>
+    <style>
+        body {
+            width: 420px;
+            padding: 15px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        h3 {
+            margin: 0;
+            font-size: 15px;
+            text-align: center;
+            color: #333;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+            box-sizing: border-box;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            /* Đổ bóng nhẹ dạng pastel */
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* Cảm giác bấm nút */
+
+        /* Pastel Green (Điền & Dăng nhập / Sửa) */
+        #loginBtn {
+            background-color: #b7e4c7;
+            color: #1b4332;
+        }
+
+        #loginBtn:hover {
+            background-color: #95d5b2;
+        }
+
+        #editAccountBtn {
+            background-color: #b7e4c7;
+            color: #1b4332;
+            padding: 8px;
+            font-size: 13px;
+            max-width: 50px;
+        }
+
+        #editAccountBtn:hover {
+            background-color: #95d5b2;
+        }
+
+        /* Pastel Pink/Red (Đăng xuất / Xóa) */
+        #logoutBtn {
+            background-color: #ffc2d1;
+            color: #590d22;
+        }
+
+        #logoutBtn:hover {
+            background-color: #ffb3c6;
+        }
+
+        #deleteAccountBtn {
+            background-color: #ffc2d1;
+            color: #590d22;
+            padding: 8px;
+            font-size: 13px;
+            max-width: 50px;
+        }
+
+        #deleteAccountBtn:hover {
+            background-color: #ffb3c6;
+        }
+
+        /* Pastel Yellow (Clear Cache) */
+        #clearCacheBtn {
+            background-color: #fcf6bd;
+            color: #7f5539;
+        }
+
+        #clearCacheBtn:hover {
+            background-color: #faed94;
+        }
+
+        /* Pastel Blue (Cấu hình) */
+        #toggleAddBtn {
+            background-color: #caf0f8;
+            color: #03045e;
+            max-width: 40px;
+        }
+
+        #toggleAddBtn:hover {
+            background-color: #ade8f4;
+        }
+
+        /* Pastel Orange/Peach (Lưu Tài khoản) */
+        #saveAccountBtn {
+            background-color: #ffe5d9;
+            color: #9d8189;
+            padding: 8px;
+        }
+
+        #saveAccountBtn:hover {
+            background-color: #ffcad4;
+        }
+
+        .config-btn-group {
+            display: flex;
+            gap: 6px;
+            margin-top: 5px;
+        }
+
+        .config-btn-group button {
+            background-color: #f1faee;
+            color: #1d3557;
+            padding: 8px;
+            font-size: 11px;
+            flex: 1;
+        }
+
+        .config-btn-group button:hover {
+            background-color: #e8f5e9;
+        }
+
+        .password-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-wrap input {
+            padding-right: 32px;
+            flex: 1;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 8px;
+            cursor: pointer;
+            filter: grayscale(100%) opacity(0.6);
+            transition: 0.2s;
+            user-select: none;
+            font-size: 15px;
+        }
+
+        .toggle-password:hover {
+            filter: grayscale(0%) opacity(1);
+        }
+
+        .toggle-password:hover {
+            filter: grayscale(0%) opacity(1);
+        }
+
+        .status {
+            font-size: 13px;
+            color: #008000;
+            text-align: center;
+            min-height: 18px;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #d32f2f;
+        }
+
+        #addAccountSection {
+            display: none;
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 6px;
+            flex-direction: column;
+            gap: 8px;
+            border: 1px solid #bbdefb;
+        }
+
+        #addAccountSection h4 {
+            margin: 0;
+            font-size: 13px;
+            color: #1565c0;
+        }
+    </style>
+</head>
+
+<body>
+    <h3 id="mainTitle">Chọn tài khoản đăng nhập</h3>
+
+    <div class="flex-row">
+        <select id="accountSelect" style="flex: 1;">
+            <option value="">-- Chưa có tài khoản --</option>
+        </select>
+        <button id="editAccountBtn" title="Sửa tài khoản đang chọn">Sửa</button>
+        <button id="deleteAccountBtn" title="Xóa tài khoản đang chọn">Xóa</button>
+    </div>
+
+    <div class="flex-row">
+        <button id="toggleAddBtn" title="Cấu hình / Thêm mới tài khoản">⚙️</button>
+        <button id="logoutBtn" title="Đăng xuất hệ thống rồi tự đăng nhập lại">Re-login</button>
+        <button id="loginBtn" title="Điền form và nhấn Submit">Login</button>
+        <button id="clearCacheBtn" title="Xóa bộ đệm và tải lại trang">🧹 Xóa Cache</button>
+    </div>
+
+    <div id="addAccountSection">
+        <h4>Thêm tài khoản mới</h4>
+        <input type="text" id="newName" placeholder="Ghi chú (VD: Admin Dự án A)">
+        <input type="text" id="newUsername" placeholder="Tên đăng nhập / Email">
+        <div class="password-wrap">
+            <input type="password" id="newPassword" placeholder="Mật khẩu">
+            <span id="togglePasswordBtn" class="toggle-password" title="Hiện mật khẩu">👁️</span>
+        </div>
+        <button id="saveAccountBtn">Lưu tài khoản</button>
+        <div class="config-btn-group">
+            <button id="resetConfigBtn" title="Xóa toàn bộ lưu trữ và tải lại từ file config.json gốc">🔄 Tải lại từ
+                file</button>
+            <button id="exportConfigBtn" title="Tải xuống danh sách hiện tại thành file config.json">💾 Xuất file
+                JSON</button>
+        </div>
+    </div>
+    </div>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <script src="crypto-js.min.js"></script>
+    <script src="popup.js"></script>
+</body>
+
+</html>
