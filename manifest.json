@@ -1,13 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Quick Login Switcher",
-  "version": "1.0",
-  "description": "Chuyển nhanh tài khoản các dự án",
+  "name": "Lumi QuickLogin ERP",
+  "version": "1.4.0",
+  "description": "Quản lý, chuyển đổi nhanh tài khoản Lumi ERP (Tác giả: PhongNT) & Arito Icon Picker (Tác giả: PhuocTL)",
+  "author": "PhongNT & PhuocTL",
   "permissions": [
     "storage",
     "activeTab",
     "scripting",
-    "contextMenus"
+    "contextMenus",
+    "tabs"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -21,21 +23,27 @@
         "default": "Alt+R"
       },
       "description": "Xóa bộ đệm ngầm (ClearCache)"
+    },
+    "open_icon_picker": {
+      "suggested_key": {
+        "default": "Alt+I"
+      },
+      "description": "Mở công cụ Arito Icon Picker"
     }
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Quick Login",
+    "default_title": "Lumi QuickLogin ERP",
     "default_icon": {
-      "16": "icon.png",
-      "48": "icon.png",
-      "128": "icon.png"
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
     }
   },
   "icons": {
-    "16": "icon.png",
-    "48": "icon.png",
-    "128": "icon.png"
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
   },
   "content_scripts": [
     {

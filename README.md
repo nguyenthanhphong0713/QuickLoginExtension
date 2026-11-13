@@ -13,7 +13,9 @@
 | **3. Bảo mật mật khẩu (AES Encryption)** | • Mã hóa toàn bộ mật khẩu trước khi lưu vào Storage<br>• Chống đọc trộm password qua F12 DevTools | Thư viện `CryptoJS` (chuẩn AES 256-bit) |
 | **4. Xóa bộ đệm ngầm (Clear Cache)** | • Xóa cache client & server, tự reload trang<br>• Hỗ trợ nút bấm trên popup & **Phím tắt `Alt + R`** | `background.js` Service Worker + `chrome.commands` + API `ClearCacheServer` |
 | **5. Chèn mẫu bình luận (Add Comment)** | • Click chuột phải chọn chèn template: Danh mục, Chứng từ, Report<br>• Dialog nhập liệu động (Dynamic Placeholders)<br>• Tương thích hoàn hảo React/Angular/Vue | Context Menu phân cấp, **Shadow DOM (cách ly CSS 100%)**, `document.execCommand('insertText')` |
-| **6. Sao lưu & Đồng bộ cấu hình** | • Xuất danh sách tài khoản ra `config.json`<br>• Khôi phục cấu hình từ file gốc | Blob API, JSON Schema |
+| **6. Chuyển đổi người sử dụng (Switch User)** | • 1-click chuyển đổi nhanh giữa User Gốc và User Hỗ trợ (Arito Portal)<br>• Tự động đảo chiều (Toggle) và chuyển hướng phiên | Nút `🔄 Switch` trên Popup, gọi API `WService.asmx/RequestDir` (Controller `sysappregistersupport`, Action `SwitchUser`) |
+| **7. Arito Icon Picker (Tác giả: PhuocTL)** | • Tra cứu tọa độ CSS Sprite cho Menu Arito ERP<br>• Xem trước icon sắc nét & sao chép 1-click (`Ctrl+C`)<br>• Phím tắt Alt+1 (All), Alt+2 (Menu), Alt+3 (Custom)<br>• Hỗ trợ tải sprite tùy chỉnh & phóng to 100%-200% | `icon_picker.html`, `icon_picker.js`, Context Menu, Canvas/CSS Sprite Grid |
+| **8. Sao lưu & Đồng bộ cấu hình** | • Xuất danh sách tài khoản ra `config.json`<br>• Khôi phục cấu hình từ file gốc | Blob API, JSON Schema |
 
 ---
 
@@ -55,20 +57,45 @@ Hỗ trợ tạo ghi chú công việc, mô tả tác vụ và kiểm soát scri
   - Tầng 2: Fallback cho Textarea/Input thông qua prototype setter và event dispatching.
   - Tầng 3: Fallback cho các trình soạn thảo phong phú (`contenteditable`) bằng Selection & Range API.
 
+### 6. Chuyển đổi người sử dụng (Switch User Arito Support)
+- **Tác vụ:** 1-click chuyển đổi nhanh giữa **User Gốc** (`base_user_email`) và **User Hỗ trợ** (`support_user_email`, `hotro@arito.vn`) trên hệ thống Arito Portal (`id.arito.net`).
+- **Thao tác:** Bấm nút **`🔄 Switch`** (màu tím pastel) trên giao diện Popup của extension.
+- **Cơ chế kỹ thuật:**
+  - Nhận diện trạng thái đăng nhập hiện tại trên trang (`#SysUserBox` hoặc `$.userinfo`).
+  - Gửi request trực tiếp đến `AppService/WService.asmx/RequestDir` với Controller `sysappregistersupport`, action `SwitchUser` và `user_type` tương ứng.
+  - Sau khi server phản hồi thành công (`{"d": 1}`), trang tự động chuyển hướng về `window.location.href = "redirect"` để hoàn tất chuyển phiên đăng nhập mà không cần qua nhiều bước mở modal/chọn dropdown thủ công.
+  - Có sẵn cơ chế Fallback tự động click modal UI nếu API trực tiếp bị chặn.
+
+### 7. Arito Icon Picker (Tác giả gốc: PhuocTL)
+- **Ghi nhận & Tri ân:** Tính năng được tích hợp từ công cụ `AritoIconPicker` do tác giả **PhuocTL (Trần Lai Phước)** phát triển dành riêng cho cộng đồng lập trình viên và quản trị viên cấu hình Menu của hệ thống ERP Arito.
+- **Tính năng nổi bật:**
+  - **Tra cứu trực quan:** Bảng lưới sprite icon Arito ERP đầy đủ (> 900 icons danh mục và menu).
+  - **Xem trước sắc nét (Live Preview):** Hỗ trợ hiển thị pixelated chống mờ trên nền caro trong suốt.
+  - **Tự động tính tọa độ:** Định dạng chuẩn của Menu Arito ERP (`-X, -Y`), sao chép tức thì qua phím tắt **`Ctrl + C`** hoặc bấm nút Copy. Hỗ trợ thêm nút **Copy CSS** (`background-position: -Xpx -Ypx;`).
+  - **Phím tắt nhanh:** `Alt + 1` (Tất cả icon), `Alt + 2` (Menu icon phóng to 1.5x), `Alt + 3` (Icon tùy chỉnh).
+  - **Linh hoạt cao:** Tùy biến kích thước Width / Height, tải ảnh sprite PNG riêng từ máy tính, bộ nút thu phóng 100% - 200%, và thanh lịch sử các icon vừa chọn.
+  - **Truy cập dễ dàng:** Phím tắt toàn cục **`Alt + I`** (có thể tùy chỉnh trong `chrome://extensions/shortcuts`), nút `Icon Picker` trên Toolbar của Popup hoặc mở nhanh qua chuột phải (`🎨 Arito Icon Picker`).
+
 ---
 
 ## 📂 Cấu trúc thư mục mã nguồn
 
 ```text
 QuickLoginExtension/
-├── manifest.json         # Cấu hình quyền, background worker, context menus, content scripts
-├── background.js         # Service Worker: lắng nghe phím tắt Alt+R, khởi tạo Context Menu phân cấp
+├── manifest.json         # Cấu hình quyền, background worker, context menus, tabs, content scripts
+├── background.js         # Service Worker: lắng nghe Alt+R, khởi tạo Context Menu & mở Icon Picker
 ├── content.js            # Content script: theo dõi DOM, auto-login, modal Shadow DOM & chèn template
-├── popup.html            # Giao diện Popup điều khiển chính
-├── popup.js              # Logic giao diện: quản lý tài khoản, mã hóa/giải mã AES, gửi message
+├── popup.html            # Giao diện Popup điều khiển chính (gồm nút Switch User, Clear Cache, Icon Picker)
+├── popup.js              # Logic giao diện: quản lý tài khoản, mã hóa AES, Switch User, Clear Cache
+├── icon_picker.html      # Giao diện công cụ Arito Icon Picker (Tác giả: PhuocTL)
+├── icon_picker.js        # Logic tra cứu, tính tọa độ, zoom & clipboard cho Icon Picker
+├── ChooseIcon.html       # Trang tương thích ngược chuyển tiếp đến icon_picker.html
+├── images/               # Thư mục sprite sheet icon (all_icon_1.png, icon_menu1.png, custom.png)
 ├── config.json           # Danh sách cấu hình tài khoản mẫu ban đầu
 ├── crypto-js.min.js      # Thư viện mã hóa AES
-├── icon.png              # Biểu tượng của Extension
+├── icon16.png            # Icon extension 16x16 (chữ L Lumi squircle)
+├── icon48.png            # Icon extension 48x48 (Lumi thương hiệu)
+├── icon128.png           # Icon extension 128x128
 └── README.md             # Tài liệu tiện ích và hướng dẫn sử dụng
 ```
 
@@ -77,10 +104,10 @@ QuickLoginExtension/
 ## 🛠️ Hướng dẫn cài đặt & Cập nhật
 
 1. Mở trình duyệt Google Chrome hoặc Microsoft Edge.
-2. Truy cập đường dẫn: `chrome://extensions/`
+2. Truy cập đường dẫn: `chrome://extensions/` (hoặc `edge://extensions/`).
 3. Bật chế độ dành cho nhà phát triển (**Developer mode**) ở góc trên bên phải.
 4. Bấm **Load unpacked** (Tải tiện ích đã giải nén) và chọn thư mục:  
-   `G:\My Drive\Tools_Source\QuickLoginExtension`
+   `D:\QuickLoginExtension`
 5. Khi có bất kỳ thay đổi nào trong mã nguồn:
    - Nhấn nút **Reload 🔄** tại thẻ của Extension trong `chrome://extensions/`.
    - F5 lại trang web đang làm việc để tải lại Content Script mới.

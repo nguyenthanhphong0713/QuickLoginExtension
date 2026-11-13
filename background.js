@@ -42,6 +42,8 @@ chrome.commands.onCommand.addListener(async (command) => {
         } catch (err) {
             console.error("Lỗi script:", err);
         }
+    } else if (command === 'open_icon_picker') {
+        chrome.tabs.create({ url: chrome.runtime.getURL('icon_picker.html') });
     }
 });
 
@@ -51,6 +53,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             .then(() => sendResponse({ success: true }))
             .catch(err => sendResponse({ success: false, error: err.message }));
         return true; // Request async response
+    }
+    if (request.action === 'open_icon_picker') {
+        chrome.tabs.create({ url: chrome.runtime.getURL('icon_picker.html') });
+        sendResponse({ success: true });
+        return true;
     }
 });
 
@@ -89,6 +96,13 @@ function setupContextMenus() {
             title: "Report",
             contexts: ["editable"]
         });
+
+        // 4. Arito Icon Picker
+        chrome.contextMenus.create({
+            id: "open_arito_icon_picker",
+            title: "🎨 Arito Icon Picker",
+            contexts: ["all"]
+        });
     });
 }
 
@@ -101,8 +115,13 @@ chrome.runtime.onStartup.addListener(() => {
     setupContextMenus();
 });
 
-// Xử lý khi người dùng chọn template từ context menu
+// Xử lý khi người dùng chọn template hoặc công cụ từ context menu
 chrome.contextMenus.onClicked.addListener((info, tab) => {
+    if (info.menuItemId === 'open_arito_icon_picker') {
+        chrome.tabs.create({ url: chrome.runtime.getURL('icon_picker.html') });
+        return;
+    }
+
     const validTemplates = ['tpl_danh_muc', 'tpl_chung_tu', 'tpl_report'];
     if (validTemplates.includes(info.menuItemId) && tab && tab.id) {
         chrome.tabs.sendMessage(tab.id, {
