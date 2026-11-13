@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arito Icon Picker - Lumi ERP</title>
+    <style>
+        :root {
+            --bg-app: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f1f5f9;
+            --bg-input: #ffffff;
+            --border-color: rgba(226, 232, 240, 0.9);
+            --border-hover: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-sub: #94a3b8;
+            --primary: #e11d48;
+            --primary-hover: #be123c;
+            --primary-light: #fff1f2;
+            --primary-border: #fecdd3;
+            --primary-gradient: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+            --shadow-subtle: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+            --shadow-card-hover: 0 10px 25px -4px rgba(225, 29, 72, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+            --shadow-float: 0 12px 30px -4px rgba(0, 0, 0, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 18px;
+            --radius-full: 9999px;
+            --checker-bg1: #64748b;
+            --checker-bg2: #475569;
+        }
+
+        .dark {
+            --bg-app: #0b0f19;
+            --bg-card: #151d2f;
+            --bg-card-hover: #1e293b;
+            --bg-input: #151d2f;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.18);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-sub: #64748b;
+            --primary: #fb7185;
+            --primary-hover: #f43f5e;
+            --primary-light: rgba(225, 29, 72, 0.15);
+            --primary-border: rgba(225, 29, 72, 0.35);
+            --primary-gradient: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+            --shadow-subtle: 0 2px 8px rgba(0, 0, 0, 0.5);
+            --shadow-card-hover: 0 10px 25px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(244, 63, 94, 0.3);
+            --shadow-float: 0 16px 36px -4px rgba(0, 0, 0, 0.8);
+            --checker-bg1: #475569;
+            --checker-bg2: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* 1. Header */
+        header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(225, 29, 72, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-gradient);
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .brand-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-badge {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            text-transform: uppercase;
+        }
+
+        .author-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+            background: rgba(37, 99, 235, 0.08);
+            color: #2563eb;
+            border: 1px solid rgba(37, 99, 235, 0.25);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .dark .author-badge {
+            background: rgba(96, 165, 250, 0.15);
+            color: #93c5fd;
+            border-color: rgba(96, 165, 250, 0.3);
+        }
+
+        .app-footer {
+            text-align: center;
+            padding: 16px 24px;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-card);
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .app-footer strong {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-main);
+            border-color: var(--border-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* 2. Main Layout */
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 3. Sticky Control & Preview Panel */
+        .control-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 64px;
+            z-index: 40;
+            backdrop-filter: blur(12px);
+        }
+
+        .type-selector {
+            display: flex;
+            background: var(--bg-app);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            gap: 4px;
+        }
+
+        .type-btn {
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .type-btn:hover {
+            color: var(--text-main);
+        }
+
+        .type-btn.active {
+            background: var(--bg-card);
+            color: var(--primary);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .kbd-hint {
+            font-size: 10px;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: var(--border-color);
+            color: var(--text-muted);
+            font-family: monospace;
+            font-weight: normal;
+        }
+
+        /* Zoom slider controls */
+        .zoom-slider-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-app);
+            padding: 4px 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .zoom-label {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .zoom-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 95px;
+            height: 5px;
+            border-radius: 9999px;
+            background: var(--border-color);
+            outline: none;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .zoom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(225, 29, 72, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        .zoom-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--primary-hover);
+        }
+
+        .zoom-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 1px 4px rgba(225, 29, 72, 0.4);
+        }
+
+        .zoom-value-badge {
+            font-family: ui-monospace, SFMono-Regular, monospace;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 42px;
+            text-align: right;
+        }
+
+        .btn-zoom-reset {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 2px 6px;
+            border-radius: var(--radius-sm);
+            font-size: 10.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-zoom-reset:hover {
+            color: var(--text-main);
+            border-color: var(--border-hover);
+            background: var(--bg-card-hover);
+        }
+
+        /* Background Swatches & Color Picker */
+        .bg-mode-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-app);
+            padding: 4px 8px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .bg-mode-label {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding-right: 2px;
+        }
+
+        .color-swatch-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background-color: var(--swatch-color);
+            border: 1.5px solid rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            padding: 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            outline: none;
+        }
+
+        .dark .color-swatch-btn {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .color-swatch-btn:hover {
+            transform: scale(1.18);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .color-swatch-btn.active {
+            transform: scale(1.15);
+            border-color: #ffffff;
+            box-shadow: 0 0 0 2.5px var(--primary), 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Bảng màu tùy chỉnh (HTML5 Color Picker) */
+        .color-picker-label {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.18s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .color-picker-label:hover {
+            transform: scale(1.18);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .color-picker-label.active {
+            transform: scale(1.15);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 0 2.5px var(--primary), 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .color-picker-label svg {
+            width: 13px;
+            height: 13px;
+            pointer-events: none;
+        }
+
+        .color-picker-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            padding: 0;
+            border: none;
+        }
+
+        /* Caro Toggle Button */
+        .caro-toggle-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .caro-toggle-btn {
+            background: var(--bg-app);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 5px 10px;
+            border-radius: var(--radius-md);
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .caro-toggle-btn:hover {
+            color: var(--text-main);
+            border-color: var(--border-hover);
+        }
+
+        .caro-toggle-btn.active {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+
+        .caro-status-badge {
+            font-size: 9.5px;
+            padding: 1px 5px;
+            border-radius: var(--radius-full);
+            background: var(--border-color);
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .caro-toggle-btn.active .caro-status-badge {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        /* Background Colors */
+        .grid-viewport.bg-color-gray,
+        .preview-checker.bg-color-gray {
+            background-color: #475569 !important;
+        }
+
+        .grid-viewport.bg-color-blue,
+        .preview-checker.bg-color-blue {
+            background-color: #5b84a8 !important;
+        }
+
+        .grid-viewport.bg-color-cyan,
+        .preview-checker.bg-color-cyan {
+            background-color: #cee8e9 !important;
+        }
+
+        .grid-viewport.bg-color-dark,
+        .preview-checker.bg-color-dark {
+            background-color: #1e293b !important;
+        }
+
+        .grid-viewport.bg-color-light,
+        .preview-checker.bg-color-light {
+            background-color: #cbd5e1 !important;
+        }
+
+        /* 1. Mặc định là nền phẳng trơn (không ô vuông) */
+        .grid-viewport,
+        .preview-checker {
+            background-image: none;
+        }
+
+        /* 2. Khi bật Caro (.has-caro): phủ họa tiết ô vuông caro */
+        .grid-viewport.has-caro {
+            background-image: repeating-conic-gradient(var(--caro-tile-color, rgba(255, 255, 255, 0.16)) 0% 25%, transparent 0% 50%) !important;
+            background-size: 16px 16px !important;
+        }
+
+        .preview-checker.has-caro {
+            background-image: repeating-conic-gradient(var(--caro-tile-color, rgba(255, 255, 255, 0.16)) 0% 25%, transparent 0% 50%) !important;
+            background-size: 10px 10px !important;
+        }
+
+        /* Preview & Copy Section */
+        .preview-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .preview-box-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 14px;
+            background: var(--bg-app);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .preview-checker {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: repeating-conic-gradient(var(--checker-bg1) 0% 25%, var(--checker-bg2) 0% 50%) 50% / 10px 10px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        #imgPreview {
+            background-repeat: no-repeat;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            transform-origin: center;
+            transition: transform 0.15s ease;
+        }
+
+        .coord-display {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .coord-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-sub);
+        }
+
+        #imgCord {
+            font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .btn-copy-main {
+            background: var(--primary-gradient);
+            color: #ffffff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(225, 29, 72, 0.3);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-copy-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(225, 29, 72, 0.45);
+        }
+
+        .btn-copy-main:active {
+            transform: translateY(0);
+        }
+
+        .btn-copy-main svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-copy-sub {
+            background: var(--bg-card);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-copy-sub:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-main);
+            border-color: var(--border-hover);
+        }
+
+        /* Custom options toolbar */
+        #inpIconSize {
+            display: none;
+            width: 100%;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-color);
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .input-group input {
+            width: 68px;
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+        }
+
+        .file-upload-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px dashed var(--border-color);
+            background: var(--bg-app);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .file-upload-label:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        /* 4. Icon Grid Area */
+        .grid-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-subtle);
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 400px;
+        }
+
+        .grid-viewport {
+            overflow: auto;
+            max-width: 100%;
+            max-height: 65vh;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.05);
+            background: repeating-conic-gradient(var(--checker-bg1) 0% 25%, var(--checker-bg2) 0% 50%) 50% / 16px 16px;
+            position: relative;
+        }
+
+        #imgSelect {
+            background-repeat: no-repeat;
+            position: relative;
+            transform-origin: top left;
+            transition: transform 0.1s ease;
+        }
+
+        #tblSelect {
+            width: 100%;
+            height: 100%;
+            border-collapse: collapse;
+            border-spacing: 0;
+            table-layout: fixed;
+        }
+
+        #tblSelect td {
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+            transition: background-color 0.1s ease, box-shadow 0.1s ease;
+            box-sizing: border-box;
+        }
+
+        #tblSelect td:hover {
+            background-color: rgba(225, 29, 72, 0.35);
+            box-shadow: inset 0 0 0 2px #e11d48;
+        }
+
+        #tblSelect td.active {
+            background-color: rgba(225, 29, 72, 0.45);
+            box-shadow: inset 0 0 0 2px #e11d48, 0 0 10px rgba(225, 29, 72, 0.6);
+        }
+
+        /* 5. Recent History Pills */
+        .history-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            overflow-x: auto;
+        }
+
+        .history-label {
+            font-weight: 700;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .history-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            background: var(--bg-app);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-family: monospace;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .history-pill:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary-border);
+            transform: translateY(-1px);
+        }
+
+        /* 6. Toast Notification */
+        #toast {
+            visibility: hidden;
+            min-width: 280px;
+            background: #0f172a;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            text-align: center;
+            border-radius: var(--radius-full);
+            padding: 12px 24px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 36px;
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+            box-shadow: var(--shadow-float);
+            font-size: 13.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .dark #toast {
+            background: #1e293b;
+            color: #f8fafc;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-sub);
+        }
+
+        /* Hidden elements */
+        #iconGridImage,
+        #fileInput {
+            display: none;
+        }
+
+        /* Hidden fallback for native select to maintain 100% legacy JS compatibility */
+        #iconTypesSelect {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 1. Header Bar -->
+    <header>
+        <div class="brand">
+            <div class="brand-logo">
+                <img src="icon48.png" alt="Lumi Logo">
+            </div>
+            <div>
+                <div class="brand-title">
+                    Arito Icon Picker
+                    <span class="brand-badge">Lumi ERP (Tác giả: PhongNT)</span>
+                    <span class="author-badge" title="Tác giả gốc công cụ Arito Icon Picker">👨‍💻 Tác giả gốc: PhuocTL</span>
+                    <span class="kbd-hint" title="Phím tắt mở nhanh Icon Picker từ bất kỳ đâu (tùy chỉnh trong chrome://extensions/shortcuts)">Alt+I</span>
+                </div>
+                <div class="brand-sub">Tra cứu, xem trước & sao chép tọa độ icon CSS Sprite cho Menu ERP • Tác giả gốc: <strong>PhuocTL (Trần Lai Phước)</strong></div>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <button class="btn-icon" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối">
+                <!-- Moon SVG -->
+                <svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                </svg>
+                <!-- Sun SVG -->
+                <svg id="themeSunIcon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 2. Main Content -->
+    <main>
+        <!-- Legacy Select for backwards compat -->
+        <select id="iconTypesSelect">
+            <option value="1" selected>1. All</option>
+            <option value="2">2. Menu</option>
+            <option value="0">3. Custom</option>
+        </select>
+
+        <!-- Sticky Control & Live Preview Panel -->
+        <div class="control-panel">
+            <!-- Icon Type Selector Pills -->
+            <div class="type-selector">
+                <button class="type-btn active" data-type="1" id="tabAll">
+                    <span>🌟 Tất cả icon (All)</span>
+                    <span class="kbd-hint">Alt+1</span>
+                </button>
+                <button class="type-btn" data-type="2" id="tabMenu">
+                    <span>📑 Menu icon (Menu)</span>
+                    <span class="kbd-hint">Alt+2</span>
+                </button>
+                <button class="type-btn" data-type="0" id="tabCustom">
+                    <span>🎨 Tùy chỉnh (Custom)</span>
+                    <span class="kbd-hint">Alt+3</span>
+                </button>
+            </div>
+
+            <!-- Zoom Slider Control -->
+            <div class="zoom-slider-group">
+                <span class="zoom-label">Thu phóng:</span>
+                <input type="range" id="zoomSlider" min="50" max="300" step="5" value="100" class="zoom-slider" title="Kéo để điều chỉnh độ thu phóng tùy ý">
+                <span class="zoom-value-badge" id="zoomValueBadge" title="Độ phóng to hiện tại">100%</span>
+                <button type="button" class="btn-zoom-reset" id="btnZoomReset" title="Đặt lại về 100%">1x</button>
+            </div>
+
+            <!-- Background Color Swatches Selector (Ô vuông không chữ + Bảng màu) -->
+            <div class="bg-mode-group">
+                <span class="bg-mode-label">Nền:</span>
+                <button type="button" class="color-swatch-btn active" data-color="#475569" title="Xám trung tính (#475569)" style="--swatch-color: #475569;"></button>
+                <button type="button" class="color-swatch-btn" data-color="#5b84a8" title="Xanh dương nhạt (#5b84a8)" style="--swatch-color: #5b84a8;"></button>
+                <button type="button" class="color-swatch-btn" data-color="#cee8e9" title="Xanh ngọc pastel (#cee8e9)" style="--swatch-color: #cee8e9;"></button>
+                <button type="button" class="color-swatch-btn" data-color="#1e293b" title="Tối (#1e293b)" style="--swatch-color: #1e293b;"></button>
+                <button type="button" class="color-swatch-btn" data-color="#cbd5e1" title="Sáng (#cbd5e1)" style="--swatch-color: #cbd5e1;"></button>
+                
+                <!-- Bảng màu tùy chỉnh (Color Picker) -->
+                <label class="color-picker-label" id="colorPickerLabel" title="Mở bảng màu để chọn màu tùy ý...">
+                    <input type="color" id="customColorInput" value="#cee8e9" class="color-picker-input">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                        <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                        <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                        <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C22 6.5 17.5 2 12 2Z"/>
+                    </svg>
+                </label>
+            </div>
+
+            <!-- Tùy chọn Caro tách riêng -->
+            <div class="caro-toggle-group">
+                <button class="caro-toggle-btn" id="caroToggleBtn" title="Bật / Tắt phủ họa tiết ô vuông Caro trên nền">
+                    <span>🏁 Caro</span>
+                    <span class="caro-status-badge" id="caroStatusBadge">Tắt</span>
+                </button>
+            </div>
+
+            <!-- Live Preview & Copy Group -->
+            <div class="preview-section">
+                <div class="preview-box-wrapper">
+                    <div class="preview-checker">
+                        <div id="imgPreview"></div>
+                    </div>
+                    <div class="coord-display">
+                        <span class="coord-label">Tọa độ (X, Y)</span>
+                        <span id="imgCord">0, 0</span>
+                    </div>
+                </div>
+
+                <button class="btn-copy-main" id="btnCopy" title="Sao chép tọa độ vào bộ nhớ tạm (Ctrl+C)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                    </svg>
+                    Copy (Ctrl+C)
+                </button>
+
+                <button class="btn-copy-sub" id="btnCopyCss" title="Sao chép dạng thuộc tính CSS background-position">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;">
+                        <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+                    </svg>
+                    Copy CSS
+                </button>
+            </div>
+
+            <!-- Custom Options Row (chỉ hiển thị khi chọn Custom) -->
+            <div id="inpIconSize">
+                <div class="input-group">
+                    <span>Rộng (w):</span>
+                    <input type="number" id="iconWidth" name="iconWidth" value="16" min="8" max="128">
+                    <span>px</span>
+                </div>
+                <div class="input-group">
+                    <span>Cao (h):</span>
+                    <input type="number" id="iconHeight" name="iconHeight" value="16" min="8" max="128">
+                    <span>px</span>
+                </div>
+                <button class="btn-secondary" id="btnUpdate">Cập nhật kích thước</button>
+                
+                <label class="file-upload-label" for="fileInput" title="Tải lên ảnh sprite PNG tùy chỉnh từ máy tính">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>
+                    </svg>
+                    Chọn file ảnh khác...
+                </label>
+                <input type="file" id="fileInput" accept="image/png,image/gif,image/jpeg,image/webp">
+            </div>
+        </div>
+
+        <!-- History Bar -->
+        <div class="history-bar" id="historyBar">
+            <span class="history-label">🕒 Đã chọn gần đây:</span>
+            <div id="historyPills" style="display:flex; gap:8px; align-items:center;">
+                <span style="color:var(--text-sub); font-size:11.5px;">(Chưa có icon nào)</span>
+            </div>
+        </div>
+
+        <!-- Icon Grid Viewport -->
+        <div class="grid-card">
+            <div class="grid-viewport" id="gridContainer">
+                <div id="imgSelect">
+                    <table id="tblSelect"></table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Attribution -->
+    <footer class="app-footer">
+        <span>Arito Icon Picker • Tác giả gốc: <strong>PhuocTL (Trần Lai Phước)</strong> • Tích hợp & Phát triển: <strong>PhongNT (Lumi ERP)</strong> — Trân trọng cảm ơn các tác giả! ❤️</span>
+    </footer>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;">
+            <path d="M20 6 9 17l-5-5"/>
+        </svg>
+        <span id="toastMessage">Đã chép tọa độ vào clipboard!</span>
+    </div>
+
+    <!-- Hidden image for size detection -->
+    <img id="iconGridImage" alt="icon grid source">
+
+    <script src="icon_picker.js"></script>
+</body>
+
+</html>
