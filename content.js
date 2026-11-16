@@ -69,35 +69,168 @@ function autoFillAndLogin(username, password) {
         passField.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    // 3. Tìm và click nút Submit
+    // 3. Tìm và click nút Submit (Được tối ưu cho nhiều case, loại trừ triệt để thẻ LABEL)
     setTimeout(() => {
-        let submitBtn = null;
-        const btnSelectors = ['button[type="submit"]', 'input[type="submit"]', '[id*="login" i]', '[class*="login" i]', 'button[id*="submit" i]'];
+        function findSubmitButton(pField, uField) {
+            const form = pField?.form || uField?.form || pField?.closest('form') || uField?.closest('form');
+            const authScope = form || pField?.closest('.login-form, .login-box, .auth-form, .signin-form, [class*="login" i], [class*="auth" i], [id*="login" i]') || document;
 
-        for (let sel of btnSelectors) {
-            let el = document.querySelector(sel);
-            if (el && el.offsetParent !== null && (el.tagName === 'BUTTON' || el.tagName === 'INPUT')) {
-                submitBtn = el;
-                break;
+            // Kiểm tra phần tử không hợp lệ (Bắt buộc loại trừ thẻ LABEL và các thẻ không phải nút)
+            const isInvalid = (el) => {
+                if (!el) return true;
+
+                // ❌ Loại trừ triệt để thẻ LABEL và các phần tử nằm trong thẻ LABEL
+                if (el.tagName === 'LABEL' || el.closest('label')) return true;
+
+                // ❌ Loại trừ các ô input nhập liệu (text, password, email, checkbox, radio...)
+                if (el.tagName === 'INPUT') {
+                    const type = (el.type || '').toLowerCase();
+                    if (!['submit', 'button', 'image'].includes(type)) return true;
+                }
+
+                // ❌ Loại trừ các thẻ văn bản/cấu trúc không có vai trò nút bấm
+                const nonButtonTags = ['SPAN', 'DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'LI', 'FORM', 'BODY', 'HTML', 'SECTION'];
+                if (nonButtonTags.includes(el.tagName)) {
+                    const role = (el.getAttribute('role') || '').toLowerCase();
+                    const hasTabindex = el.hasAttribute('tabindex') && el.getAttribute('tabindex') !== '-1';
+                    const isBtnClass = (el.className || '').toString().toLowerCase().includes('btn');
+                    if (role !== 'button' && !hasTabindex && !isBtnClass) {
+                        return true;
+                    }
+                }
+
+                // ❌ Bỏ qua phần tử bị ẩn hoặc disabled
+                if (el.disabled || el.getAttribute('aria-disabled') === 'true') return true;
+                if (el.offsetParent === null && el.offsetWidth === 0 && el.offsetHeight === 0) return true;
+
+                try {
+                    const style = window.getComputedStyle(el);
+                    if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0' || style.pointerEvents === 'none') {
+                        return true;
+                    }
+                } catch (e) {}
+
+                // ❌ Loại trừ các nút thao tác khác (Quên mật khẩu, Đăng ký, Hủy, Thoát...)
+                const text = (el.innerText || el.textContent || el.value || el.getAttribute('aria-label') || el.getAttribute('title') || '').toLowerCase().trim();
+                const negativeKeywords = [
+                    'quên mật khẩu', 'forgot', 'reset password', 'khôi phục', 
+                    'đăng ký', 'register', 'sign up', 'signup', 'tạo tài khoản', 'create account',
+                    'hủy', 'cancel', 'bỏ qua', 'skip', 'close', 'đóng', 'back', 'quay lại',
+                    'trợ giúp', 'help', 'support'
+                ];
+                if (negativeKeywords.some(kw => text.includes(kw))) {
+                    const positiveKeywords = ['đăng nhập', 'dang nhap', 'login', 'log in', 'sign in', 'signin'];
+                    if (!positiveKeywords.some(kw => text.includes(kw))) {
+                        return true;
+                    }
+                }
+
+                return false;
+            };
+
+            const isPositiveButtonText = (el) => {
+                const text = (el.innerText || el.textContent || el.value || el.getAttribute('aria-label') || el.getAttribute('title') || '').toLowerCase().trim();
+                const positiveKeywords = [
+                    'đăng nhập', 'dang nhap', 'log in', 'login', 'sign in', 'signin', 
+                    'tiếp tục', 'continue', 'xác nhận', 'submit', 'hoàn tất'
+                ];
+                return positiveKeywords.some(kw => text.includes(kw));
+            };
+
+            // Ưu tiên 1: Các nút submit chuẩn trong form hoặc khối đăng nhập
+            const primarySelectors = [
+                'button[type="submit"]',
+                'input[type="submit"]',
+                'button[id*="login" i]',
+                'button[id*="submit" i]',
+                'button[id*="signin" i]',
+                'button[name*="login" i]',
+                'button[name*="submit" i]',
+                'button[class*="login" i]',
+                'button[class*="submit" i]',
+                'button[class*="btn-primary" i]',
+                'input[type="button"][value*="đăng nhập" i]',
+                'input[type="button"][value*="login" i]',
+                'input[type="button"][value*="sign in" i]',
+                'input[type="button"][id*="login" i]',
+                'input[type="button"][id*="submit" i]',
+                'a[role="button"][id*="login" i]',
+                'a.btn-login',
+                'a[class*="login" i]'
+            ];
+
+            // 1.1 Quét trong authScope trước
+            for (const sel of primarySelectors) {
+                const elements = authScope.querySelectorAll(sel);
+                for (const el of elements) {
+                    if (!isInvalid(el)) return el;
+                }
             }
+
+            // 1.2 Button bất kỳ trong form (theo chuẩn HTML, button trong form mặc định là submit)
+            if (form) {
+                const formButtons = form.querySelectorAll('button:not([type="button"]):not([type="reset"])');
+                for (const btn of formButtons) {
+                    if (!isInvalid(btn)) return btn;
+                }
+            }
+
+            // Ưu tiên 2: Quét toàn trang theo các selector chuẩn
+            for (const sel of primarySelectors) {
+                const elements = document.querySelectorAll(sel);
+                for (const el of elements) {
+                    if (!isInvalid(el)) return el;
+                }
+            }
+
+            // Ưu tiên 3: Quét theo nội dung văn bản (Button / Link / Role=button)
+            const candidates = Array.from(document.querySelectorAll('button, input[type="button"], input[type="submit"], a[role="button"], a.btn, [role="button"]'));
+            for (const el of candidates) {
+                if (!isInvalid(el) && isPositiveButtonText(el)) {
+                    return el;
+                }
+            }
+
+            // Ưu tiên 4: Nút bấm đầu tiên trong form nếu có
+            if (form) {
+                const anyBtn = form.querySelector('button, input[type="button"]');
+                if (anyBtn && !isInvalid(anyBtn)) {
+                    return anyBtn;
+                }
+            }
+
+            return null;
         }
 
-        if (!submitBtn) {
-            const allButtons = Array.from(document.querySelectorAll('button'));
-            submitBtn = allButtons.find(b => {
-                if (b.offsetParent === null) return false;
-                const text = b.textContent.toLowerCase().trim();
-                return text.includes('log in') || text.includes('login') || text.includes('đăng nhập') || text.includes('sign in');
-            });
-        }
+        const submitBtn = findSubmitButton(passField, userField);
 
         if (submitBtn) {
+            submitBtn.focus();
             submitBtn.click();
-        } else if (passField && passField.form) {
-            const event = new Event('submit', { cancelable: true, bubbles: true });
-            passField.form.dispatchEvent(event);
+            try {
+                submitBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+            } catch (e) {}
+        } else {
+            // Fallback 1: Gửi phím Enter trên ô Password (cực nhạy trên các SPA React, Vue, Angular, Keycloak)
+            if (passField) {
+                passField.focus();
+                const enterOpts = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true };
+                passField.dispatchEvent(new KeyboardEvent('keydown', enterOpts));
+                passField.dispatchEvent(new KeyboardEvent('keypress', enterOpts));
+                passField.dispatchEvent(new KeyboardEvent('keyup', enterOpts));
+            }
+
+            // Fallback 2: Kích hoạt submit form trực tiếp
+            const form = passField?.form || userField?.form || passField?.closest('form') || userField?.closest('form');
+            if (form) {
+                if (typeof form.requestSubmit === 'function') {
+                    form.requestSubmit();
+                } else {
+                    form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                }
+            }
         }
-    }, 500);
+    }, 400);
 
     // Trả về true báo hiệu đã tìm được trang login và điền thông tin
     return true;
