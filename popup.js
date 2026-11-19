@@ -257,21 +257,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                     <div class="card-actions">
                         <button class="btn-card-edit" title="Sửa tài khoản" aria-label="Sửa tài khoản ${acc.name || acc.user}" data-action="edit">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-                            </svg>
+                            <img class="ui-icon" src="images/ui/edit.png" alt="Sửa">
                         </button>
                         <button class="btn-card-delete" title="Xóa tài khoản" aria-label="Xóa tài khoản ${acc.name || acc.user}" data-action="delete">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-                            </svg>
+                            <img class="ui-icon" src="images/ui/delete.png" alt="Xóa">
                         </button>
                         <button class="btn-card-login" title="Đăng nhập ngay (tự động relogin nếu đang có phiên)" aria-label="Đăng nhập tài khoản ${acc.name || acc.user}" data-action="login">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
-                                <polyline points="10 17 15 12 10 7"/>
-                                <line x1="15" y1="12" x2="3" y2="12"/>
-                            </svg>
+                            <img class="ui-icon" src="images/ui/login.png" alt="Đăng nhập">
                         </button>
                     </div>
                 </div>
@@ -593,7 +585,9 @@ document.addEventListener('DOMContentLoaded', () => {
         newUsername.value = '';
         newPassword.value = '';
         newPassword.type = 'password';
-        togglePasswordBtn.textContent = '👁️';
+        const toggleIcon = document.getElementById('togglePasswordIcon');
+        if (toggleIcon) toggleIcon.src = 'images/ui/eye.png';
+        togglePasswordBtn.title = 'Hiện mật khẩu';
         currentSelectedEnv = 'Dev';
         currentAvatarData = '';
         if (avatarFileInput) avatarFileInput.value = '';
@@ -611,7 +605,9 @@ document.addEventListener('DOMContentLoaded', () => {
         newUsername.value = acc.user;
         newPassword.value = decryptPassword(acc.pass);
         newPassword.type = 'password';
-        togglePasswordBtn.textContent = '👁️';
+        const toggleIcon = document.getElementById('togglePasswordIcon');
+        if (toggleIcon) toggleIcon.src = 'images/ui/eye.png';
+        togglePasswordBtn.title = 'Hiện mật khẩu';
         currentSelectedEnv = acc.env || getAccountEnv(acc);
         currentAvatarData = acc.avatar || '';
         if (avatarFileInput) avatarFileInput.value = '';
@@ -655,13 +651,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (togglePasswordBtn) {
         togglePasswordBtn.addEventListener('click', () => {
+            const toggleIcon = document.getElementById('togglePasswordIcon');
             if (newPassword.type === 'password') {
                 newPassword.type = 'text';
-                togglePasswordBtn.textContent = '👓';
+                if (toggleIcon) toggleIcon.src = 'images/ui/eye-off.png';
                 togglePasswordBtn.title = 'Ẩn mật khẩu';
             } else {
                 newPassword.type = 'password';
-                togglePasswordBtn.textContent = '👁️';
+                if (toggleIcon) toggleIcon.src = 'images/ui/eye.png';
                 togglePasswordBtn.title = 'Hiện mật khẩu';
             }
         });
