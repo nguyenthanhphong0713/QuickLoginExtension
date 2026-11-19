@@ -347,32 +347,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
         showStatus('Đang kiểm tra trạng thái trang web...');
 
-        // 1. Kiểm tra xem tab hiện tại có đang trong phiên đăng nhập không
-        let checkResult = null;
+        // 1. Kiểm tra xem tab hiện tại có đang trong phiên đăng nhập không (quét cả các iframe nếu có modal hết session)
+        let frameResults = [];
         try {
-            const res = await chrome.scripting.executeScript({
-                target: { tabId: tab.id },
+            frameResults = await chrome.scripting.executeScript({
+                target: { tabId: tab.id, allFrames: true },
                 world: "MAIN",
                 func: checkLoginStatus
-            });
-            checkResult = res && res[0] && res[0].result;
+            }) || [];
         } catch (e) {
             console.warn('Lỗi kiểm tra login state:', e);
         }
 
-        const isAlreadyLoggedIn = checkResult && checkResult.isLoggedIn;
-
-        // Lưu thông tin đăng nhập tự động vào chrome.storage.local
-        await chrome.storage.local.set({
-            autoLogin: {
-                username: acc.user,
-                password: realPassword,
-                timestamp: new Date().getTime()
-            }
-        });
+        const loginFrameIds = frameResults
+            .filter(r => r && r.result && r.result.hasLoginForm && typeof r.frameId === 'number')
+            .map(r => r.frameId);
+        const hasLoginForm = loginFrameIds.length > 0;
+        const isAlreadyLoggedIn = !hasLoginForm && frameResults.some(r => r && r.result && r.result.isLoggedIn);
 
         if (isAlreadyLoggedIn) {
-            // ĐANG ĐĂNG NHẬP -> Tự động kích hoạt cơ chế Re-login
+            // ĐANG ĐĂNG NHẬP -> Tự động kích hoạt cơ chế Re-login (lưu cờ autoLogin rồi đăng xuất)
+            await chrome.storage.local.set({
+                autoLogin: {
+                    username: acc.user,
+                    password: realPassword,
+                    timestamp: new Date().getTime()
+                }
+            });
+
             showStatus(`Đang đổi sang tài khoản: ${acc.user}...`);
             try {
                 const logoutResults = await chrome.scripting.executeScript({
@@ -390,16 +392,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 showStatus('Lỗi khi đăng xuất: ' + err.message, true);
             }
         } else {
-            // CHƯA ĐĂNG NHẬP (Đang ở trang đăng nhập hoặc trang công khai)
-            showStatus(`Đang đăng nhập: ${acc.user}...`);
+            // HẾT SESSION / ĐANG Ở TRANG ĐĂNG NHẬP -> Điền trực tiếp & bấm đăng nhập, KHÔNG refresh URL
+            chrome.storage.local.remove('autoLogin');
+            showStatus(`Đang điền thông tin đăng nhập: ${acc.user}...`);
             try {
+                const target = loginFrameIds.length > 0
+                    ? { tabId: tab.id, frameIds: loginFrameIds }
+                    : { tabId: tab.id, allFrames: true };
                 await chrome.scripting.executeScript({
-                    target: { tabId: tab.id },
+                    target,
                     func: fillAndLogin,
                     args: [acc.user, realPassword]
                 });
-                showStatus(`Đã gửi thông tin đăng nhập: ${acc.user}!`);
-                chrome.storage.local.remove('autoLogin');
+                showStatus(`Đã điền mật khẩu & gửi đăng nhập: ${acc.user}!`);
             } catch (err) {
                 showStatus('Lỗi: ' + err.message, true);
             }
@@ -743,14 +748,18 @@ document.addEventListener('DOMContentLoaded', () => {
     chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
         if (tab && tab.url && !tab.url.startsWith('chrome://') && !tab.url.startsWith('edge://')) {
             chrome.scripting.executeScript({
-                target: { tabId: tab.id },
+                target: { tabId: tab.id, allFrames: true },
                 world: "MAIN",
                 func: checkLoginStatus
             }).then((results) => {
-                const res = results && results[0] && results[0].result;
-                if (res && res.sessionName && mainTitle) {
-                    mainTitle.innerHTML = `Đang đăng nhập: <strong>${res.sessionName}</strong>`;
-                } else if (res && res.isLoggedIn && mainTitle) {
+                const allRes = (results || []).map(r => r && r.result).filter(Boolean);
+                const hasLoginForm = allRes.some(r => r.hasLoginForm);
+                const loggedRes = allRes.find(r => r.isLoggedIn);
+                if (hasLoginForm && mainTitle) {
+                    mainTitle.textContent = 'Trang đăng nhập hoặc phiên đã hết hạn';
+                } else if (loggedRes && loggedRes.sessionName && mainTitle) {
+                    mainTitle.innerHTML = `Đang đăng nhập: <strong>${loggedRes.sessionName}</strong>`;
+                } else if (loggedRes && loggedRes.isLoggedIn && mainTitle) {
                     mainTitle.innerHTML = `Đang trong phiên đăng nhập hệ thống`;
                 } else if (mainTitle) {
                     mainTitle.textContent = 'Trang đăng nhập hoặc chưa đăng nhập';
@@ -809,16 +818,27 @@ function checkLoginStatus() {
             isLoggedIn = true;
         }
 
-        // 3. Nếu đang có ô mật khẩu hiển thị rõ ràng trên màn hình -> Chưa đăng nhập
+        // 3. Nếu đang có ô mật khẩu hiển thị rõ ràng trên màn hình (kể cả modal position: fixed) -> Đang ở trang/form đăng nhập
+        const isVisible = (el) => {
+            if (!el) return false;
+            try {
+                const style = window.getComputedStyle(el);
+                if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
+                const rect = el.getBoundingClientRect();
+                return rect.width > 0 && rect.height > 0;
+            } catch (e) {
+                return el.offsetParent !== null;
+            }
+        };
         const passInputs = Array.from(document.querySelectorAll('input[type="password"]'));
-        const visiblePassInput = passInputs.some(p => p.offsetParent !== null);
-        if (visiblePassInput) {
+        const hasLoginForm = passInputs.some(p => isVisible(p));
+        if (hasLoginForm) {
             isLoggedIn = false;
         }
 
-        return { isLoggedIn, sessionName };
+        return { isLoggedIn, sessionName, hasLoginForm };
     } catch (e) {
-        return { isLoggedIn: false, sessionName: '' };
+        return { isLoggedIn: false, sessionName: '', hasLoginForm: false };
     }
 }
 
@@ -826,6 +846,18 @@ function checkLoginStatus() {
  * Điền thông tin và submit form đăng nhập
  */
 function fillAndLogin(username, password) {
+    const isVisible = (el) => {
+        if (!el) return false;
+        try {
+            const style = window.getComputedStyle(el);
+            if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
+            const rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+        } catch (e) {
+            return el.offsetParent !== null;
+        }
+    };
+
     const userSelectors = [
         'input[type="text"][name*="user" i]', 'input[type="text"][name*="email" i]', 'input[type="text"][id*="user" i]',
         'input[type="email"]', 'input[id*="email" i]', 'input[formcontrolname*="user" i]', 'input[formcontrolname*="email" i]',
@@ -835,7 +867,7 @@ function fillAndLogin(username, password) {
     for (let sel of userSelectors) {
         let fields = document.querySelectorAll(sel);
         for (let field of fields) {
-            if (field && field.offsetParent !== null) {
+            if (isVisible(field)) {
                 userField = field; break;
             }
         }
@@ -847,7 +879,7 @@ function fillAndLogin(username, password) {
     for (let sel of passSelectors) {
         let fields = document.querySelectorAll(sel);
         for (let field of fields) {
-            if (field && field.offsetParent !== null) {
+            if (isVisible(field)) {
                 passField = field; break;
             }
         }
@@ -856,7 +888,7 @@ function fillAndLogin(username, password) {
 
     const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
 
-    if (userField && username) {
+    if (userField && username && !userField.readOnly && !userField.disabled) {
         userField.focus();
         if (nativeInputValueSetter) {
             nativeInputValueSetter.call(userField, username);
