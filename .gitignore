@@ -1,2 +1,4 @@
 config.json
 .playwright-mcp/
+.agents/
+*.zip
