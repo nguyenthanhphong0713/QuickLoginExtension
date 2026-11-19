@@ -3,15 +3,17 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Quick Login ERP</title>
+    <title>Lumi QuickLogin ERP</title>
     <style>
         :root {
+            /* Design Tokens: Modern Clean (Light Mode) */
             --bg-app: #f8fafc;
             --bg-card: #ffffff;
-            --bg-card-hover: #f8fafc;
+            --bg-card-hover: #f1f5f9;
             --bg-input: #ffffff;
-            --border-color: rgba(226, 232, 240, 0.85);
+            --border-color: #e2e8f0;
             --border-hover: #cbd5e1;
+            --border-focus: #3b82f6;
             --text-main: #0f172a;
             --text-muted: #64748b;
             --text-sub: #94a3b8;
@@ -21,59 +23,96 @@
             --primary-border: #bfdbfe;
             --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
             --primary-gradient-hover: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --primary-glow: rgba(37, 99, 235, 0.28);
             --danger: #ef4444;
+            --danger-hover: #dc2626;
             --danger-light: #fef2f2;
-            --shadow-subtle: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
-            --shadow-card-hover: 0 10px 25px -4px rgba(37, 99, 235, 0.1), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
-            --shadow-float: 0 12px 30px -4px rgba(0, 0, 0, 0.15);
-            --radius-sm: 8px;
+            --danger-border: #fecaca;
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-light: #fffbeb;
+            --ring: rgba(37, 99, 235, 0.2);
+
+            /* Shadows */
+            --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+            --shadow-card-hover: 0 8px 20px -4px rgba(37, 99, 235, 0.12), 0 3px 8px -2px rgba(15, 23, 42, 0.05);
+            --shadow-float: 0 20px 32px -6px rgba(15, 23, 42, 0.15), 0 8px 16px -4px rgba(15, 23, 42, 0.08);
+
+            /* Radii */
+            --radius-xs: 4px;
+            --radius-sm: 6px;
             --radius-md: 10px;
-            --radius-lg: 14px;
+            --radius-lg: 13px;
             --radius-xl: 18px;
             --radius-full: 9999px;
-            
-            /* Tags Môi trường */
+
+            /* Environment Badges */
             --tag-dev-bg: rgba(59, 130, 246, 0.09);
+            --tag-dev-border: rgba(59, 130, 246, 0.25);
             --tag-dev-text: #2563eb;
             --tag-dev-dot: #3b82f6;
+
             --tag-stag-bg: rgba(245, 158, 11, 0.1);
+            --tag-stag-border: rgba(245, 158, 11, 0.28);
             --tag-stag-text: #d97706;
             --tag-stag-dot: #f59e0b;
+
             --tag-prod-bg: rgba(239, 68, 68, 0.09);
+            --tag-prod-border: rgba(239, 68, 68, 0.25);
             --tag-prod-text: #dc2626;
             --tag-prod-dot: #ef4444;
         }
 
         .dark {
-            --bg-app: #0b0f19;
-            --bg-card: #151d2f;
+            /* Design Tokens: Modern Slate/Zinc (Dark Mode) */
+            --bg-app: #090d16;
+            --bg-card: #0f172a;
             --bg-card-hover: #1e293b;
-            --bg-input: #151d2f;
-            --border-color: rgba(255, 255, 255, 0.08);
-            --border-hover: rgba(255, 255, 255, 0.16);
+            --bg-input: #0b1120;
+            --border-color: rgba(255, 255, 255, 0.09);
+            --border-hover: rgba(255, 255, 255, 0.18);
+            --border-focus: #60a5fa;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --text-sub: #64748b;
             --primary: #3b82f6;
             --primary-hover: #60a5fa;
-            --primary-light: rgba(59, 130, 246, 0.15);
-            --primary-border: rgba(59, 130, 246, 0.35);
-            --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-            --primary-gradient-hover: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+            --primary-light: rgba(59, 130, 246, 0.14);
+            --primary-border: rgba(59, 130, 246, 0.32);
+            --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            --primary-gradient-hover: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            --primary-glow: rgba(59, 130, 246, 0.38);
             --danger: #f87171;
-            --danger-light: rgba(239, 68, 68, 0.15);
-            --shadow-subtle: 0 2px 6px rgba(0, 0, 0, 0.4);
-            --shadow-card-hover: 0 10px 25px -4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(96, 165, 250, 0.3);
-            --shadow-float: 0 16px 36px -4px rgba(0, 0, 0, 0.7);
-            
-            /* Tags Dark Mode */
+            --danger-hover: #ef4444;
+            --danger-light: rgba(239, 68, 68, 0.16);
+            --danger-border: rgba(239, 68, 68, 0.3);
+            --success: #34d399;
+            --success-light: rgba(16, 185, 129, 0.15);
+            --warning: #fbbf24;
+            --warning-light: rgba(245, 158, 11, 0.15);
+            --ring: rgba(59, 130, 246, 0.35);
+
+            /* Shadows Dark */
+            --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+            --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            --shadow-card-hover: 0 10px 24px -4px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(96, 165, 250, 0.32);
+            --shadow-float: 0 24px 44px -8px rgba(0, 0, 0, 0.85);
+
+            /* Environment Badges Dark */
             --tag-dev-bg: rgba(59, 130, 246, 0.18);
+            --tag-dev-border: rgba(96, 165, 250, 0.35);
             --tag-dev-text: #93c5fd;
             --tag-dev-dot: #60a5fa;
+
             --tag-stag-bg: rgba(245, 158, 11, 0.18);
+            --tag-stag-border: rgba(251, 191, 36, 0.35);
             --tag-stag-text: #fde68a;
             --tag-stag-dot: #fbbf24;
+
             --tag-prod-bg: rgba(239, 68, 68, 0.2);
+            --tag-prod-border: rgba(248, 113, 113, 0.35);
             --tag-prod-text: #fca5a5;
             --tag-prod-dot: #f87171;
         }
@@ -84,10 +123,11 @@
             padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', Helvetica, Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         body {
-            width: 385px;
+            width: 392px;
             max-height: 600px;
             background-color: var(--bg-app);
             color: var(--text-main);
@@ -95,20 +135,24 @@
             display: flex;
             flex-direction: column;
             font-size: 13px;
+            line-height: 1.45;
             user-select: none;
-            transition: background-color 0.25s ease, color 0.25s ease;
+            transition: background-color 0.22s ease, color 0.22s ease;
         }
 
-        /* 1. Header */
+        /* ----------------------------------------------------
+           1. Header (Sticky Glassmorphic Nav)
+           ---------------------------------------------------- */
         .header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 13px 16px 11px;
+            padding: 11px 16px;
             background: var(--bg-card);
             border-bottom: 1px solid var(--border-color);
             position: relative;
-            z-index: 10;
+            z-index: 20;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
         }
 
         .header-brand {
@@ -118,33 +162,56 @@
         }
 
         .logo-box {
-            width: 30px;
-            height: 30px;
+            width: 32px;
+            height: 32px;
             border-radius: var(--radius-md);
             background: transparent;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 8px rgba(225, 29, 72, 0.25);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
             flex-shrink: 0;
             overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
-        .logo-box svg {
-            width: 17px;
-            height: 17px;
+        .logo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--radius-md);
         }
 
         .header-info {
             display: flex;
             flex-direction: column;
+            gap: 1px;
+        }
+
+        .header-title-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .header-title {
             font-size: 14.5px;
             font-weight: 700;
-            letter-spacing: -0.3px;
+            letter-spacing: -0.02em;
             color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .header-badge {
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
             line-height: 1.2;
         }
 
@@ -152,26 +219,28 @@
             font-size: 10.5px;
             color: var(--text-sub);
             font-weight: 500;
+            letter-spacing: -0.01em;
         }
 
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
 
         .icon-btn {
             background: transparent;
             border: 1px solid transparent;
             color: var(--text-muted);
-            width: 30px;
-            height: 30px;
-            border-radius: var(--radius-sm);
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+            outline: none;
         }
 
         .icon-btn:hover {
@@ -181,19 +250,34 @@
             transform: translateY(-1px);
         }
 
-        .icon-btn svg {
-            width: 16px;
-            height: 16px;
+        .icon-btn:active {
+            transform: scale(0.95);
         }
 
-        /* 2. Session Status Ribbon */
+        .icon-btn:focus-visible {
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
+        .icon-btn svg {
+            width: 17px;
+            height: 17px;
+            transition: transform 0.25s ease;
+        }
+
+        .icon-btn:hover svg {
+            transform: rotate(8deg);
+        }
+
+        /* ----------------------------------------------------
+           2. Session Status Ribbon (Live Status Bar)
+           ---------------------------------------------------- */
         .session-status-bar {
-            padding: 7px 16px;
+            padding: 8px 16px;
             background: var(--primary-light);
             border-bottom: 1px solid var(--primary-border);
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
             font-size: 11.5px;
             color: var(--primary);
             font-weight: 500;
@@ -205,16 +289,18 @@
             width: 8px;
             height: 8px;
             flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .status-dot {
-            width: 8px;
-            height: 8px;
+            width: 7.5px;
+            height: 7.5px;
             border-radius: 50%;
-            background-color: #10b981;
+            background-color: var(--success);
+            box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
             position: absolute;
-            top: 0;
-            left: 0;
         }
 
         .status-dot-pulse::after {
@@ -223,14 +309,15 @@
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            background-color: #10b981;
-            opacity: 0.5;
-            animation: pulse-ring 2s infinite cubic-bezier(0.25, 1, 0.5, 1);
+            background-color: var(--success);
+            opacity: 0.6;
+            animation: pulse-ring 2.2s infinite cubic-bezier(0.25, 1, 0.5, 1);
         }
 
         @keyframes pulse-ring {
-            0% { transform: scale(1); opacity: 0.7; }
-            100% { transform: scale(2.4); opacity: 0; }
+            0% { transform: scale(0.9); opacity: 0.8; }
+            70% { transform: scale(2.6); opacity: 0; }
+            100% { transform: scale(2.6); opacity: 0; }
         }
 
         .session-status-text {
@@ -238,17 +325,21 @@
             overflow: hidden;
             text-overflow: ellipsis;
             flex: 1;
+            letter-spacing: -0.01em;
         }
 
         .session-status-text strong {
             font-weight: 700;
+            color: var(--text-main);
         }
 
-        /* 3. Toolbar: 3 Action Pills */
+        /* ----------------------------------------------------
+           3. Toolbar: 3 Action Segmented Buttons
+           ---------------------------------------------------- */
         .toolbar {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
+            gap: 7px;
             padding: 10px 16px 4px;
         }
 
@@ -256,18 +347,20 @@
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             color: var(--text-main);
-            padding: 7px 6px;
+            padding: 8px 6px;
             border-radius: var(--radius-md);
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 600;
+            letter-spacing: -0.01em;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 6px;
             cursor: pointer;
             transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
             box-shadow: var(--shadow-subtle);
             white-space: nowrap;
+            outline: none;
         }
 
         .tool-btn:hover {
@@ -282,13 +375,25 @@
             transform: translateY(0);
         }
 
+        .tool-btn:focus-visible {
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
         .tool-btn svg {
             width: 15px;
             height: 15px;
             flex-shrink: 0;
+            color: var(--primary);
+            transition: transform 0.2s ease;
         }
 
-        /* 4. Search and Add Bar (Top Section) */
+        .tool-btn:hover svg {
+            transform: scale(1.1);
+        }
+
+        /* ----------------------------------------------------
+           4. Search and Add Bar (Top Section)
+           ---------------------------------------------------- */
         .search-add-row {
             display: flex;
             align-items: center;
@@ -305,7 +410,7 @@
 
         .search-icon {
             position: absolute;
-            left: 10px;
+            left: 11px;
             color: var(--text-sub);
             width: 15px;
             height: 15px;
@@ -314,7 +419,7 @@
 
         .search-input {
             width: 100%;
-            padding: 8px 30px 8px 32px;
+            padding: 8.5px 30px 8.5px 34px;
             border-radius: var(--radius-md);
             border: 1px solid var(--border-color);
             background: var(--bg-input);
@@ -325,22 +430,30 @@
             box-shadow: var(--shadow-subtle);
         }
 
+        .search-input::placeholder {
+            color: var(--text-sub);
+            font-size: 12px;
+        }
+
         .search-input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px var(--ring);
+            background: var(--bg-card);
         }
 
         .clear-search-btn {
             position: absolute;
             right: 8px;
-            background: none;
+            background: transparent;
             border: none;
             color: var(--text-sub);
             cursor: pointer;
             display: none;
-            font-size: 14px;
-            padding: 2px;
+            font-size: 13px;
+            padding: 3px 6px;
             line-height: 1;
+            border-radius: var(--radius-xs);
+            transition: color 0.15s ease;
         }
 
         .clear-search-btn:hover {
@@ -361,19 +474,24 @@
             gap: 5px;
             cursor: pointer;
             transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+            box-shadow: 0 2px 8px var(--primary-glow);
             flex-shrink: 0;
             white-space: nowrap;
+            outline: none;
         }
 
         .btn-add-top:hover {
             background: var(--primary-gradient-hover);
             transform: translateY(-1.5px);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+            box-shadow: 0 4px 14px var(--primary-glow);
         }
 
         .btn-add-top:active {
-            transform: translateY(0);
+            transform: scale(0.97);
+        }
+
+        .btn-add-top:focus-visible {
+            box-shadow: 0 0 0 2px var(--primary);
         }
 
         .btn-add-top svg {
@@ -381,7 +499,9 @@
             height: 14px;
         }
 
-        /* 5. Account Cards Scrollable Container */
+        /* ----------------------------------------------------
+           5. Account Cards Scrollable Container
+           ---------------------------------------------------- */
         .content-scroll {
             flex: 1;
             overflow-y: auto;
@@ -395,7 +515,7 @@
 
         /* Ultra-thin Minimalist Scrollbar */
         .content-scroll::-webkit-scrollbar {
-            width: 3.5px;
+            width: 4px;
         }
 
         .content-scroll::-webkit-scrollbar-track {
@@ -404,7 +524,7 @@
 
         .content-scroll::-webkit-scrollbar-thumb {
             background: var(--border-color);
-            border-radius: 4px;
+            border-radius: var(--radius-full);
         }
 
         .content-scroll::-webkit-scrollbar-thumb:hover {
@@ -416,18 +536,18 @@
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
-            padding: 8px 12px;
+            padding: 9px 12px;
             display: flex;
             align-items: center;
-            gap: 10px;
-            box-shadow: var(--shadow-subtle);
+            gap: 11px;
+            box-shadow: var(--shadow-card);
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
             position: relative;
             cursor: pointer;
         }
 
         .account-card:hover {
-            border-color: rgba(59, 130, 246, 0.4);
+            border-color: rgba(59, 130, 246, 0.45);
             background: var(--bg-card-hover);
             transform: translateY(-2px);
             box-shadow: var(--shadow-card-hover);
@@ -436,13 +556,13 @@
         .account-card.active {
             border-color: var(--primary);
             background: var(--primary-light);
-            box-shadow: 0 0 0 1px var(--primary);
+            box-shadow: 0 0 0 1px var(--primary), var(--shadow-subtle);
         }
 
         /* Squircle Avatar */
         .card-avatar {
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
             border-radius: 11px;
             color: white;
             font-weight: 700;
@@ -452,9 +572,10 @@
             justify-content: center;
             flex-shrink: 0;
             text-transform: uppercase;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
             position: relative;
             overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.18);
         }
 
         .card-avatar img {
@@ -464,7 +585,7 @@
             display: block;
         }
 
-        /* Card Info - Tối đa diện tích hiển thị cho Dự án / User */
+        /* Card Info */
         .card-info {
             flex: 1 1 auto;
             min-width: 0;
@@ -472,7 +593,7 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 3px;
+            gap: 2.5px;
         }
 
         .card-name {
@@ -483,6 +604,7 @@
             overflow: hidden;
             text-overflow: ellipsis;
             line-height: 1.25;
+            letter-spacing: -0.01em;
         }
 
         .card-user {
@@ -492,15 +614,17 @@
             overflow: hidden;
             text-overflow: ellipsis;
             line-height: 1.2;
+            font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+            letter-spacing: -0.2px;
         }
 
-        /* Card Right - Cột bên phải chứa Tag môi trường & Cụm nút icon */
+        /* Card Right Column */
         .card-right {
             display: flex;
             flex-direction: column;
             align-items: flex-end;
             justify-content: space-between;
-            gap: 3px;
+            gap: 4px;
             flex-shrink: 0;
             margin-left: auto;
         }
@@ -515,49 +639,56 @@
         .env-badge {
             font-size: 9px;
             font-weight: 700;
-            padding: 1.5px 5.5px;
+            padding: 2px 6px;
             border-radius: var(--radius-full);
             text-transform: uppercase;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.4px;
             display: inline-flex;
             align-items: center;
-            gap: 3.5px;
+            gap: 4px;
             line-height: 1;
+            border: 1px solid transparent;
         }
 
         .env-badge::before {
             content: '';
-            width: 4px;
-            height: 4px;
+            width: 4.5px;
+            height: 4.5px;
             border-radius: 50%;
             display: inline-block;
         }
 
         .env-badge.dev {
             background: var(--tag-dev-bg);
+            border-color: var(--tag-dev-border);
             color: var(--tag-dev-text);
         }
         .env-badge.dev::before {
             background: var(--tag-dev-dot);
+            box-shadow: 0 0 4px var(--tag-dev-dot);
         }
 
         .env-badge.staging {
             background: var(--tag-stag-bg);
+            border-color: var(--tag-stag-border);
             color: var(--tag-stag-text);
         }
         .env-badge.staging::before {
             background: var(--tag-stag-dot);
+            box-shadow: 0 0 4px var(--tag-stag-dot);
         }
 
         .env-badge.prod {
             background: var(--tag-prod-bg);
+            border-color: var(--tag-prod-border);
             color: var(--tag-prod-text);
         }
         .env-badge.prod::before {
             background: var(--tag-prod-dot);
+            box-shadow: 0 0 4px var(--tag-prod-dot);
         }
 
-        /* Card Actions - Hàng nút icon gọn gàng thẳng tắp */
+        /* Card Actions Cluster */
         .card-actions {
             display: flex;
             align-items: center;
@@ -565,14 +696,14 @@
             gap: 4px;
         }
 
-        /* Nút Login dạng Icon tròn/squircle sang trọng */
+        /* Login Button (Hero CTA on Card) */
         .btn-card-login {
             background: var(--primary-gradient);
             color: white;
             border: none;
-            width: 27px;
-            height: 27px;
-            min-width: 27px;
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
             border-radius: var(--radius-sm);
             cursor: pointer;
             display: inline-flex;
@@ -581,38 +712,40 @@
             padding: 0;
             box-sizing: border-box;
             transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-            box-shadow: 0 2px 5px rgba(37, 99, 235, 0.35);
+            box-shadow: 0 2px 6px var(--primary-glow);
+            outline: none;
         }
 
         .btn-card-login:hover {
             background: var(--primary-gradient-hover);
             transform: scale(1.1);
-            box-shadow: 0 3px 8px rgba(37, 99, 235, 0.5);
+            box-shadow: 0 4px 12px var(--primary-glow);
         }
 
         .btn-card-login:active {
-            transform: scale(0.94);
+            transform: scale(0.95);
         }
 
         .btn-card-login svg {
             width: 14px;
             height: 14px;
             flex-shrink: 0;
-            transition: transform 0.15s ease;
+            transition: transform 0.18s ease;
         }
 
         .account-card:hover .btn-card-login svg {
-            transform: translateX(1px);
+            transform: translateX(1.5px);
         }
 
+        /* Edit and Delete Buttons */
         .btn-card-edit,
         .btn-card-delete {
             background: transparent;
             border: 1px solid transparent;
             color: var(--text-sub);
-            width: 25px;
-            height: 25px;
-            min-width: 25px;
+            width: 26px;
+            height: 26px;
+            min-width: 26px;
             border-radius: var(--radius-sm);
             cursor: pointer;
             display: inline-flex;
@@ -621,6 +754,7 @@
             padding: 0;
             box-sizing: border-box;
             transition: all 0.15s ease;
+            outline: none;
         }
 
         .btn-card-edit:hover {
@@ -632,7 +766,7 @@
         .btn-card-delete:hover {
             color: var(--danger);
             background: var(--danger-light);
-            border-color: rgba(239, 68, 68, 0.2);
+            border-color: var(--danger-border);
         }
 
         .btn-card-edit svg,
@@ -644,7 +778,7 @@
 
         /* Empty State */
         .empty-state {
-            padding: 36px 16px;
+            padding: 40px 16px;
             text-align: center;
             color: var(--text-muted);
             display: none;
@@ -654,15 +788,17 @@
         }
 
         .empty-state svg {
-            width: 40px;
-            height: 40px;
+            width: 42px;
+            height: 42px;
             color: var(--text-sub);
-            opacity: 0.7;
+            opacity: 0.6;
         }
 
-        /* 6. Footer (Minimalist) */
+        /* ----------------------------------------------------
+           6. Footer (Minimalist & Polished)
+           ---------------------------------------------------- */
         .footer {
-            padding: 10px 16px;
+            padding: 9px 16px;
             background: var(--bg-card);
             border-top: 1px solid var(--border-color);
             display: flex;
@@ -680,38 +816,41 @@
         }
 
         .footer-account-count svg {
-            width: 12px;
-            height: 12px;
-            color: #10b981;
+            width: 13px;
+            height: 13px;
+            color: var(--success);
         }
 
         .footer-version {
-            font-size: 11px;
+            font-size: 10.5px;
             color: var(--text-sub);
             font-weight: 500;
+            letter-spacing: -0.01em;
         }
 
-        /* Status Toast */
+        /* Status Toast (Floating Notification) */
         .status-toast {
             position: fixed;
             bottom: 46px;
             left: 50%;
             transform: translateX(-50%) translateY(12px);
-            background: #1e293b;
+            background: #0f172a;
             color: #ffffff;
-            padding: 7px 16px;
+            padding: 8px 18px;
             border-radius: var(--radius-full);
             font-size: 12px;
             font-weight: 600;
+            letter-spacing: -0.01em;
             opacity: 0;
             pointer-events: none;
             transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
             z-index: 1000;
             white-space: nowrap;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
             max-width: 90%;
             overflow: hidden;
             text-overflow: ellipsis;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .status-toast.show {
@@ -720,19 +859,21 @@
         }
 
         .status-toast.error {
-            background: #ef4444;
-            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35);
+            background: var(--danger);
+            box-shadow: 0 10px 28px rgba(239, 68, 68, 0.4);
         }
 
-        /* Modal Overlay & Bottom Sheet */
+        /* ----------------------------------------------------
+           7. Modal Overlay & Bottom Sheet Drawer
+           ---------------------------------------------------- */
         .modal-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(15, 23, 42, 0.55);
-            backdrop-filter: blur(4px);
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(5px);
             z-index: 999;
             display: none;
             align-items: flex-end;
@@ -748,16 +889,25 @@
         .modal-sheet {
             background: var(--bg-card);
             border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            border-top: 1px solid var(--border-color);
             width: 100%;
-            padding: 18px 18px 16px;
+            padding: 14px 18px 16px;
             display: flex;
             flex-direction: column;
-            gap: 13px;
+            gap: 12px;
             box-shadow: var(--shadow-float);
             transform: translateY(100%);
             transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
             max-height: 85vh;
             overflow-y: auto;
+        }
+
+        .modal-drag-handle {
+            width: 36px;
+            height: 4px;
+            background: var(--border-hover);
+            border-radius: var(--radius-full);
+            margin: 0 auto 4px;
         }
 
         .modal-overlay.open .modal-sheet {
@@ -785,7 +935,7 @@
         .avatar-preview {
             width: 44px;
             height: 44px;
-            border-radius: 13px;
+            border-radius: 12px;
             background: var(--primary-gradient);
             color: white;
             font-size: 16px;
@@ -795,6 +945,7 @@
             justify-content: center;
             overflow: hidden;
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
         .avatar-preview img {
@@ -824,7 +975,7 @@
         }
 
         .avatar-preview-wrap:hover .avatar-change-badge {
-            transform: scale(1.1);
+            transform: scale(1.15);
         }
 
         .avatar-change-badge svg {
@@ -861,8 +1012,8 @@
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             color: var(--text-main);
-            padding: 3px 9px;
-            border-radius: 6px;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
             font-size: 11px;
             font-weight: 500;
             cursor: pointer;
@@ -898,6 +1049,7 @@
         .modal-title {
             font-size: 14.5px;
             font-weight: 700;
+            letter-spacing: -0.02em;
             color: var(--text-main);
         }
 
@@ -911,6 +1063,7 @@
             font-size: 11.5px;
             font-weight: 600;
             color: var(--text-muted);
+            letter-spacing: -0.01em;
         }
 
         .form-control {
@@ -926,37 +1079,42 @@
         }
 
         .form-control:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px var(--ring);
         }
 
         .env-selector {
             display: flex;
             gap: 6px;
+            background: var(--bg-card-hover);
+            padding: 3px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
         }
 
         .env-option {
             flex: 1;
             padding: 6px 8px;
-            border: 1px solid var(--border-color);
+            border: 1px solid transparent;
             border-radius: var(--radius-sm);
             text-align: center;
             font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
             color: var(--text-muted);
-            background: var(--bg-card);
-            transition: all 0.18s ease;
+            background: transparent;
+            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .env-option:hover {
-            border-color: var(--border-hover);
+            color: var(--text-main);
         }
 
         .env-option.selected {
-            border-color: var(--primary);
-            background: var(--primary-light);
+            border-color: var(--border-color);
+            background: var(--bg-card);
             color: var(--primary);
+            box-shadow: var(--shadow-subtle);
         }
 
         .password-wrap {
@@ -976,6 +1134,11 @@
             color: var(--text-sub);
             padding: 2px;
             font-size: 14px;
+            transition: color 0.15s ease;
+        }
+
+        .toggle-pw-icon:hover {
+            color: var(--text-main);
         }
 
         .modal-buttons {
@@ -989,33 +1152,45 @@
             background: var(--primary-gradient);
             color: white;
             border: none;
-            padding: 9px;
+            padding: 9.5px;
             border-radius: var(--radius-md);
             font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.18s ease;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+            box-shadow: 0 2px 8px var(--primary-glow);
+            outline: none;
         }
 
         .btn-modal-save:hover {
             background: var(--primary-gradient-hover);
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+
+        .btn-modal-save:active {
+            transform: scale(0.98);
         }
 
         .btn-modal-cancel {
             background: var(--bg-card-hover);
             color: var(--text-muted);
             border: 1px solid var(--border-color);
-            padding: 9px 15px;
+            padding: 9.5px 16px;
             border-radius: var(--radius-md);
             font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.18s ease;
+            outline: none;
         }
 
         .btn-modal-cancel:hover {
             color: var(--text-main);
+            border-color: var(--border-hover);
+        }
+
+        .btn-modal-cancel:active {
+            transform: scale(0.98);
         }
 
         .extra-actions {
@@ -1047,7 +1222,9 @@
         /* Ẩn các phần tử legacy tương thích ngược */
         #accountSelect,
         #loginBtn,
-        #logoutBtn {
+        #logoutBtn,
+        #editAccountBtn,
+        #deleteAccountBtn {
             display: none;
         }
     </style>
@@ -1062,12 +1239,15 @@
                 <img src="icon48.png" alt="Lumi" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-md);">
             </div>
             <div class="header-info">
-                <span class="header-title">Lumi QuickLogin</span>
+                <div class="header-title-row">
+                    <span class="header-title">Lumi QuickLogin</span>
+                    <span class="header-badge">ERP</span>
+                </div>
                 <span class="header-sub">Quản lý phiên & Đăng nhập</span>
             </div>
         </div>
         <div class="header-actions">
-            <button class="icon-btn" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối">
+            <button class="icon-btn" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối" aria-label="Toggle Theme">
                 <!-- Moon SVG -->
                 <svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
@@ -1077,11 +1257,11 @@
                     <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
                 </svg>
             </button>
-            <button class="icon-btn" id="toggleAddBtn" title="Cài đặt & Quản lý file JSON">
+            <button class="icon-btn" id="toggleAddBtn" title="Cài đặt & Quản lý file JSON" aria-label="Settings">
                 <!-- Settings Gear SVG -->
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-                    <circle cx="12" cy="12" r="3"/>
+                    <circle cx="12" cy="13" r="3"/>
                 </svg>
             </button>
         </div>
@@ -1101,7 +1281,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>
             </svg>
-            Switch User
+            <span>Switch User</span>
         </button>
         <button class="tool-btn" id="clearCacheBtn" title="Xóa Cache Client/Server và Reload">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1109,7 +1289,7 @@
                 <path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
                 <path d="M16 16h5v5"/>
             </svg>
-            Clear Cache
+            <span>Clear Cache</span>
         </button>
         <button class="tool-btn" id="openIconPickerBtn" title="Mở Arito Icon Picker (Phím tắt: Alt+I • Tác giả: PhuocTL)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1119,7 +1299,7 @@
                 <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
                 <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C22 6.5 17.5 2 12 2Z"/>
             </svg>
-            Icon Picker
+            <span>Icon Picker</span>
         </button>
     </div>
 
@@ -1130,7 +1310,7 @@
                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
             </svg>
             <input type="text" class="search-input" id="searchInput" placeholder="Tìm tài khoản, email, vai trò..." autocomplete="off">
-            <button class="clear-search-btn" id="clearSearchBtn">✕</button>
+            <button class="clear-search-btn" id="clearSearchBtn" aria-label="Clear Search">✕</button>
         </div>
         <button class="btn-add-top" id="openAddAccountBtn" title="Thêm tài khoản mới">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1161,7 +1341,7 @@
             </svg>
             <span id="accountCountLabel">Đang tải...</span>
         </div>
-        <span class="footer-version">v1.4.0 • Lumi QuickLogin (Tác giả: PhongNT)</span>
+        <span class="footer-version">v1.4.0 • Lumi QuickLogin</span>
     </footer>
 
     <!-- Toast Thông báo nổi -->
@@ -1170,9 +1350,10 @@
     <!-- 7. Modal Quản lý Tài khoản (Thêm / Sửa / Config) -->
     <div class="modal-overlay" id="accountModalOverlay">
         <div class="modal-sheet" id="addAccountSection">
+            <div class="modal-drag-handle"></div>
             <div class="modal-header">
                 <h4 class="modal-title" id="modalTitle">Thêm tài khoản mới</h4>
-                <button class="icon-btn" id="closeModalBtn">✕</button>
+                <button class="icon-btn" id="closeModalBtn" aria-label="Close">✕</button>
             </div>
 
             <!-- Khu vực tải lên / Tùy chọn Avatar -->
@@ -1201,7 +1382,7 @@
             </div>
 
             <div class="input-group">
-                <label class="input-label">Ghi chú / Vai trò</label>
+                <label class="input-label" for="newName">Ghi chú / Vai trò</label>
                 <input type="text" class="form-control" id="newName" placeholder="VD: Admin Dự án A">
             </div>
 
@@ -1215,12 +1396,12 @@
             </div>
 
             <div class="input-group">
-                <label class="input-label">Tên đăng nhập / Email</label>
+                <label class="input-label" for="newUsername">Tên đăng nhập / Email</label>
                 <input type="text" class="form-control" id="newUsername" placeholder="user@arito.vn">
             </div>
 
             <div class="input-group">
-                <label class="input-label">Mật khẩu</label>
+                <label class="input-label" for="newPassword">Mật khẩu</label>
                 <div class="password-wrap">
                     <input type="password" class="form-control" id="newPassword" placeholder="••••••••">
                     <span class="toggle-pw-icon" id="togglePasswordBtn" title="Hiện mật khẩu">👁️</span>

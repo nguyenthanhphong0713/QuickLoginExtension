@@ -58,13 +58,25 @@ function autoFillAndLogin(username, password) {
     const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
 
     if (userField && username) {
-        nativeInputValueSetter.call(userField, username);
+        userField.focus();
+        if (nativeInputValueSetter) {
+            nativeInputValueSetter.call(userField, username);
+        } else {
+            userField.value = username;
+        }
+        userField.value = username;
         userField.dispatchEvent(new Event('input', { bubbles: true }));
         userField.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     if (passField && password) {
-        nativeInputValueSetter.call(passField, password);
+        passField.focus();
+        if (nativeInputValueSetter) {
+            nativeInputValueSetter.call(passField, password);
+        } else {
+            passField.value = password;
+        }
+        passField.value = password;
         passField.dispatchEvent(new Event('input', { bubbles: true }));
         passField.dispatchEvent(new Event('change', { bubbles: true }));
     }
@@ -73,7 +85,8 @@ function autoFillAndLogin(username, password) {
     setTimeout(() => {
         function findSubmitButton(pField, uField) {
             const form = pField?.form || uField?.form || pField?.closest('form') || uField?.closest('form');
-            const authScope = form || pField?.closest('.login-form, .login-box, .auth-form, .signin-form, [class*="login" i], [class*="auth" i], [id*="login" i]') || document;
+            const authContainer = pField?.parentElement?.closest('.login-form, .login-box, .auth-form, .signin-form, [class*="login" i], [class*="auth" i], [id*="login" i]');
+            const authScope = form || (authContainer && authContainer.tagName !== 'INPUT' ? authContainer : document);
 
             // Kiểm tra phần tử không hợp lệ (Bắt buộc loại trừ thẻ LABEL và các thẻ không phải nút)
             const isInvalid = (el) => {
@@ -207,9 +220,6 @@ function autoFillAndLogin(username, password) {
         if (submitBtn) {
             submitBtn.focus();
             submitBtn.click();
-            try {
-                submitBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
-            } catch (e) {}
         } else {
             // Fallback 1: Gửi phím Enter trên ô Password (cực nhạy trên các SPA React, Vue, Angular, Keycloak)
             if (passField) {

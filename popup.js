@@ -256,17 +256,17 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="env-badge ${envClass}">${env}</span>
                     </div>
                     <div class="card-actions">
-                        <button class="btn-card-edit" title="Sửa tài khoản" data-action="edit">
+                        <button class="btn-card-edit" title="Sửa tài khoản" aria-label="Sửa tài khoản ${acc.name || acc.user}" data-action="edit">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
                             </svg>
                         </button>
-                        <button class="btn-card-delete" title="Xóa tài khoản" data-action="delete">
+                        <button class="btn-card-delete" title="Xóa tài khoản" aria-label="Xóa tài khoản ${acc.name || acc.user}" data-action="delete">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
                             </svg>
                         </button>
-                        <button class="btn-card-login" title="Đăng nhập ngay (tự động relogin nếu đang có phiên)" data-action="login">
+                        <button class="btn-card-login" title="Đăng nhập ngay (tự động relogin nếu đang có phiên)" aria-label="Đăng nhập tài khoản ${acc.name || acc.user}" data-action="login">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
                                 <polyline points="10 17 15 12 10 7"/>
@@ -320,6 +320,25 @@ document.addEventListener('DOMContentLoaded', () => {
             renderAccountCards('');
         });
     }
+
+    // Phím tắt toàn cục: Ctrl/Cmd + K để focus tìm kiếm, Esc để hủy/đóng
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (searchInput) {
+                searchInput.focus();
+                searchInput.select();
+            }
+        } else if (e.key === 'Escape') {
+            if (accountModalOverlay && accountModalOverlay.classList.contains('open')) {
+                accountModalOverlay.classList.remove('open');
+            } else if (searchInput && searchInput.value) {
+                searchInput.value = '';
+                if (clearSearchBtn) clearSearchBtn.style.display = 'none';
+                renderAccountCards('');
+            }
+        }
+    });
 
     // ----------------------------------------------------
     // 7. Thao tác Đăng nhập Thông minh (Smart Login / Auto-Relogin)
@@ -388,6 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     args: [acc.user, realPassword]
                 });
                 showStatus(`Đã gửi thông tin đăng nhập: ${acc.user}!`);
+                chrome.storage.local.remove('autoLogin');
             } catch (err) {
                 showStatus('Lỗi: ' + err.message, true);
             }
@@ -840,21 +860,25 @@ function fillAndLogin(username, password) {
     const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
 
     if (userField && username) {
+        userField.focus();
         if (nativeInputValueSetter) {
             nativeInputValueSetter.call(userField, username);
         } else {
             userField.value = username;
         }
+        userField.value = username;
         userField.dispatchEvent(new Event('input', { bubbles: true }));
         userField.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     if (passField && password) {
+        passField.focus();
         if (nativeInputValueSetter) {
             nativeInputValueSetter.call(passField, password);
         } else {
             passField.value = password;
         }
+        passField.value = password;
         passField.dispatchEvent(new Event('input', { bubbles: true }));
         passField.dispatchEvent(new Event('change', { bubbles: true }));
     }
@@ -864,7 +888,8 @@ function fillAndLogin(username, password) {
         setTimeout(() => {
             function findSubmitButton(pField, uField) {
                 const form = pField?.form || uField?.form || pField?.closest('form') || uField?.closest('form');
-                const authScope = form || pField?.closest('.login-form, .login-box, .auth-form, .signin-form, [class*="login" i], [class*="auth" i], [id*="login" i]') || document;
+                const authContainer = pField?.parentElement?.closest('.login-form, .login-box, .auth-form, .signin-form, [class*="login" i], [class*="auth" i], [id*="login" i]');
+                const authScope = form || (authContainer && authContainer.tagName !== 'INPUT' ? authContainer : document);
 
                 // Kiểm tra phần tử không hợp lệ (Bắt buộc loại trừ thẻ LABEL và các thẻ không phải nút)
                 const isInvalid = (el) => {
@@ -998,9 +1023,6 @@ function fillAndLogin(username, password) {
             if (submitBtn) {
                 submitBtn.focus();
                 submitBtn.click();
-                try {
-                    submitBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
-                } catch (e) {}
             } else {
                 // Fallback 1: Gửi phím Enter trên ô Password (cực nhạy trên các SPA React, Vue, Angular, Keycloak)
                 if (passField) {
