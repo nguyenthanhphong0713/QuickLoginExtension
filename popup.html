@@ -320,9 +320,20 @@
         }
 
         @keyframes pulse-ring {
-            0% { transform: scale(0.9); opacity: 0.8; }
-            70% { transform: scale(2.6); opacity: 0; }
-            100% { transform: scale(2.6); opacity: 0; }
+            0% {
+                transform: scale(0.9);
+                opacity: 0.8;
+            }
+
+            70% {
+                transform: scale(2.6);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(2.6);
+                opacity: 0;
+            }
         }
 
         .session-status-text {
@@ -685,6 +696,7 @@
             border-color: var(--tag-dev-border);
             color: var(--tag-dev-text);
         }
+
         .env-badge.dev::before {
             background: var(--tag-dev-dot);
             box-shadow: 0 0 4px var(--tag-dev-dot);
@@ -695,6 +707,7 @@
             border-color: var(--tag-stag-border);
             color: var(--tag-stag-text);
         }
+
         .env-badge.staging::before {
             background: var(--tag-stag-dot);
             box-shadow: 0 0 4px var(--tag-stag-dot);
@@ -705,6 +718,7 @@
             border-color: var(--tag-prod-border);
             color: var(--tag-prod-text);
         }
+
         .env-badge.prod::before {
             background: var(--tag-prod-dot);
             box-shadow: 0 0 4px var(--tag-prod-dot);
@@ -997,7 +1011,7 @@
             align-items: center;
             justify-content: center;
             border: 2px solid var(--bg-card);
-            box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
             cursor: pointer;
             padding: 2px;
             transition: transform 0.15s ease;
@@ -1295,7 +1309,8 @@
         <div class="header-brand">
             <div class="logo-box">
                 <!-- Lumi Logo Icon -->
-                <img src="icon48.png" alt="Lumi" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-md);">
+                <img src="icon48.png" alt="Lumi"
+                    style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-md);">
             </div>
             <div class="header-info">
                 <div class="header-title-row">
@@ -1308,7 +1323,8 @@
         <div class="header-actions">
             <button class="icon-btn" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối" aria-label="Toggle Theme">
                 <img id="themeMoonIcon" class="ui-icon" src="images/ui/theme-moon.png" alt="Dark Mode">
-                <img id="themeSunIcon" class="ui-icon" style="display:none;" src="images/ui/theme-sun.png" alt="Light Mode">
+                <img id="themeSunIcon" class="ui-icon" style="display:none;" src="images/ui/theme-sun.png"
+                    alt="Light Mode">
             </button>
             <button class="icon-btn" id="toggleAddBtn" title="Cài đặt & Quản lý file JSON" aria-label="Settings">
                 <img class="ui-icon" src="images/ui/settings.png" alt="Settings">
@@ -1334,7 +1350,8 @@
             <img class="ui-icon" src="images/ui/clear-cache.png" alt="">
             <span>Clear Cache</span>
         </button>
-        <button class="tool-btn" id="openIconPickerBtn" title="Mở Arito Icon Picker (Phím tắt: Alt+I • Tác giả: PhuocTL)">
+        <button class="tool-btn" id="openIconPickerBtn"
+            title="Mở Arito Icon Picker (Phím tắt: Alt+I • Tác giả: PhuocTL)">
             <img class="ui-icon" src="images/ui/icon-picker.png" alt="">
             <span>Icon Picker</span>
         </button>
@@ -1343,10 +1360,13 @@
     <!-- 4. Search and Add Bar (Thêm tài khoản ở ngay đầu) -->
     <div class="search-add-row">
         <div class="search-input-box">
-            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
             </svg>
-            <input type="text" class="search-input" id="searchInput" placeholder="Tìm tài khoản, email, vai trò..." autocomplete="off">
+            <input type="text" class="search-input" id="searchInput" placeholder="Tìm tài khoản, email, vai trò..."
+                autocomplete="off">
             <button class="clear-search-btn" id="clearSearchBtn" aria-label="Clear Search">
                 <img class="ui-icon" src="images/ui/clear-x.png" alt="Clear">
             </button>
@@ -1364,8 +1384,10 @@
 
     <!-- Empty State -->
     <div class="empty-state" id="emptyState">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 14.14 14.14"/>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="m4.93 4.93 14.14 14.14" />
         </svg>
         <p style="font-size: 12.5px; font-weight: 500;">Không tìm thấy tài khoản phù hợp</p>
     </div>
@@ -1373,12 +1395,13 @@
     <!-- 6. Footer (Minimalist & Polished) -->
     <footer class="footer">
         <div class="footer-account-count">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
             <span id="accountCountLabel">Đang tải...</span>
         </div>
-        <span class="footer-version">v1.5.0 • Lumi QuickLogin</span>
+        <span class="footer-version">v1.6.0 • Lumi QuickLogin</span>
     </footer>
 
     <!-- Toast Thông báo nổi -->
@@ -1411,10 +1434,12 @@
                     <span class="avatar-upload-sub">Chọn ảnh từ máy hoặc dùng chữ cái</span>
                     <div class="avatar-btn-group">
                         <button type="button" class="btn-avatar-pick" id="btnChooseImage">Tải ảnh lên</button>
-                        <button type="button" class="btn-avatar-remove" id="btnRemoveAvatar" style="display: none;">Dùng chữ cái</button>
+                        <button type="button" class="btn-avatar-remove" id="btnRemoveAvatar" style="display: none;">Dùng
+                            chữ cái</button>
                     </div>
                 </div>
-                <input type="file" id="avatarFileInput" accept="image/png, image/jpeg, image/webp, image/gif, image/svg+xml" style="display: none;">
+                <input type="file" id="avatarFileInput"
+                    accept="image/png, image/jpeg, image/webp, image/gif, image/svg+xml" style="display: none;">
             </div>
 
             <div class="input-group">

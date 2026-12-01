@@ -52,6 +52,21 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentAvatarData = '';
     const ENCRYPTION_SECRET = 'QL_SWITCHER_SECURE_KEY_2026';
 
+    const isEmbeddedIframe = window.parent && window.parent !== window;
+    if (isEmbeddedIframe) {
+        document.documentElement.style.height = '100%';
+        document.body.style.height = '100%';
+        document.body.style.width = '100%';
+    }
+
+    function closeBubblePopover() {
+        if (isEmbeddedIframe) {
+            setTimeout(() => {
+                window.parent.postMessage('CLOSE_QL_BUBBLE', '*');
+            }, 200);
+        }
+    }
+
     // ----------------------------------------------------
     // 1. Chế độ Giao diện (Dark Mode)
     // ----------------------------------------------------
@@ -269,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             `;
 
-            // Click vào toàn card để chọn
+            // Click vào toàn card để chọn và đăng nhập ngay (trừ nút Sửa / Xóa)
             card.addEventListener('click', (e) => {
                 const btn = e.target.closest('button');
                 const action = btn ? btn.dataset.action : null;
@@ -278,12 +293,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.querySelectorAll('.account-card').forEach(c => c.classList.remove('active'));
                 card.classList.add('active');
 
-                if (action === 'login') {
-                    handleSmartLogin(acc);
-                } else if (action === 'edit') {
+                if (action === 'edit') {
                     openEditModal(index);
                 } else if (action === 'delete') {
                     handleDeleteAccount(index);
+                } else {
+                    handleSmartLogin(acc);
                 }
             });
 
@@ -388,6 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     showStatus(`Đã lưu phiên, sẽ tự động đăng nhập: ${acc.user}`);
                 }
+                closeBubblePopover();
             } catch (err) {
                 showStatus('Lỗi khi đăng xuất: ' + err.message, true);
             }
@@ -405,6 +421,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     args: [acc.user, realPassword]
                 });
                 showStatus(`Đã điền mật khẩu & gửi đăng nhập: ${acc.user}!`);
+                closeBubblePopover();
             } catch (err) {
                 showStatus('Lỗi: ' + err.message, true);
             }
