@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.documentElement.style.height = '100%';
         document.body.style.height = '100%';
         document.body.style.width = '100%';
+        document.body.classList.add('is-bubble-mode');
     }
 
     function closeBubblePopover() {
@@ -93,6 +94,49 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     initTheme();
+
+    // ----------------------------------------------------
+    // 1b. Chế độ Hiển thị (Standard / Compact / Grid 3 cột)
+    // ----------------------------------------------------
+    const VIEW_MODE_STORAGE_KEY = isEmbeddedIframe ? 'ql_bubble_view_mode' : 'ql_view_mode';
+    const DEFAULT_VIEW_MODE = isEmbeddedIframe ? 'compact' : 'standard';
+    const VALID_VIEW_MODES = ['standard', 'compact', 'grid'];
+    const viewModeButtons = document.querySelectorAll('.view-mode-btn');
+
+    function applyViewMode(mode, shouldPersist = false) {
+        const targetMode = VALID_VIEW_MODES.includes(mode) ? mode : DEFAULT_VIEW_MODE;
+        document.body.classList.remove('view-standard', 'view-compact', 'view-grid');
+        document.body.classList.add(`view-${targetMode}`);
+
+        viewModeButtons.forEach((btn) => {
+            const isMatch = btn.dataset.viewMode === targetMode;
+            btn.classList.toggle('active', isMatch);
+            btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+
+        if (isEmbeddedIframe) {
+            window.parent.postMessage(
+                {
+                    type: 'RESIZE_QL_BUBBLE',
+                    width: targetMode === 'grid' ? 720 : 392,
+                    height: targetMode === 'grid' ? 520 : 440
+                },
+                '*'
+            );
+        }
+
+        if (shouldPersist) {
+            localStorage.setItem(VIEW_MODE_STORAGE_KEY, targetMode);
+        }
+    }
+
+    viewModeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            applyViewMode(btn.dataset.viewMode, true);
+        });
+    });
+
+    applyViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY) || DEFAULT_VIEW_MODE, false);
 
     // ----------------------------------------------------
     // 2. Bảo mật & Mã hóa Mật khẩu (AES)

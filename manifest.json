@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lumi QuickLogin ERP",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Quản lý, chuyển đổi nhanh tài khoản Lumi ERP (Tác giả: PhongNT) & Arito Icon Picker (Tác giả: PhuocTL)",
   "author": "PhongNT & PhuocTL",
   "permissions": [

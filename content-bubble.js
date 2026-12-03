@@ -10,7 +10,7 @@
     const BUBBLE_INSET_RIGHT = 6;
     const MIN_INPUT_PADDING_RIGHT = BUBBLE_SIZE + BUBBLE_INSET_RIGHT + 6; // 40px
     const POPOVER_WIDTH = 392;
-    const POPOVER_MAX_HEIGHT = 540;
+    const POPOVER_MAX_HEIGHT = 440;
     const VIEWPORT_MARGIN = 8;
     const POPOVER_GAP = 8;
 
@@ -20,6 +20,8 @@
     // Quản lý các input đã gắn bubble: targetInput -> entry
     const attachedTargets = new Map();
     let activeEntry = null;
+    let currentPopoverWidth = POPOVER_WIDTH;
+    let currentPopoverHeight = POPOVER_MAX_HEIGHT;
     let rafId = null;
     let scanTimer = null;
 
@@ -446,8 +448,8 @@
         if (!entry.isOpen) return;
 
         // Tính toán kích thước thực tế của popover trong viewport hiện tại
-        const popW = Math.min(POPOVER_WIDTH, vw - VIEWPORT_MARGIN * 2);
-        const popH = Math.min(POPOVER_MAX_HEIGHT, vh - VIEWPORT_MARGIN * 2);
+        const popW = Math.min(currentPopoverWidth, vw - VIEWPORT_MARGIN * 2);
+        const popH = Math.min(currentPopoverHeight, vh - VIEWPORT_MARGIN * 2);
         entry.popover.style.width = `${popW}px`;
         entry.popover.style.height = `${popH}px`;
 
@@ -576,12 +578,27 @@
         true
     );
 
-    // Đóng popover khi iframe popup.js gửi postMessage('CLOSE_QL_BUBBLE')
+    // Đóng hoặc thay đổi kích thước popover khi iframe popup.js gửi postMessage
     window.addEventListener('message', (event) => {
-        if (event.data !== 'CLOSE_QL_BUBBLE') return;
         if (event.origin !== EXTENSION_ORIGIN) return;
-        if (activeEntry) {
-            closeEntry(activeEntry);
+        if (event.data === 'CLOSE_QL_BUBBLE') {
+            if (activeEntry) {
+                closeEntry(activeEntry);
+            }
+            return;
+        }
+        if (event.data && typeof event.data === 'object' && event.data.type === 'RESIZE_QL_BUBBLE') {
+            const nextWidth = Number(event.data.width);
+            const nextHeight = Number(event.data.height);
+            if (Number.isFinite(nextWidth) && nextWidth >= 320) {
+                currentPopoverWidth = nextWidth;
+            }
+            if (Number.isFinite(nextHeight) && nextHeight >= 320) {
+                currentPopoverHeight = nextHeight;
+            }
+            if (activeEntry && activeEntry.isOpen) {
+                positionEntry(activeEntry);
+            }
         }
     });
 

@@ -272,6 +272,50 @@
             transform: rotate(8deg) scale(1.06);
         }
 
+        /* View Mode Segmented Switcher */
+        .view-mode-switch {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-app);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .view-mode-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            width: 24px;
+            height: 24px;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+            outline: none;
+            padding: 0;
+        }
+
+        .view-mode-btn:hover {
+            color: var(--text-main);
+            background: var(--bg-card-hover);
+        }
+
+        .view-mode-btn.active {
+            background: var(--bg-card);
+            color: var(--primary);
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .view-mode-btn svg {
+            width: 14px;
+            height: 14px;
+            display: block;
+        }
+
         /* ----------------------------------------------------
            2. Session Status Ribbon (Live Status Bar)
            ---------------------------------------------------- */
@@ -539,11 +583,214 @@
             flex: 1 1 auto;
             overflow-y: auto;
             padding: 4px 16px 12px;
-            max-height: 380px;
+            max-height: 410px;
             min-height: 0;
             display: flex;
             flex-direction: column;
             gap: 8px;
+        }
+
+        /* ----------------------------------------------------
+           View Modes: Compact (1-col dense) & Grid (3-col)
+           ---------------------------------------------------- */
+        body.view-compact .content-scroll {
+            gap: 4px;
+            padding: 4px 12px 10px;
+            max-height: 430px;
+        }
+
+        body.view-compact .account-card {
+            padding: 5px 9px;
+            gap: 8px;
+            border-radius: var(--radius-md);
+        }
+
+        body.view-compact .account-card:hover {
+            transform: translateY(-1px);
+        }
+
+        body.view-compact .card-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            font-size: 11px;
+        }
+
+        body.view-compact .card-info {
+            flex-direction: row;
+            align-items: center;
+            gap: 6px;
+        }
+
+        body.view-compact .card-name {
+            font-size: 12px;
+            flex: 0 1 auto;
+            max-width: 48%;
+        }
+
+        body.view-compact .card-user {
+            font-size: 11px;
+            color: var(--text-sub);
+            flex: 1 1 auto;
+        }
+
+        body.view-compact .card-user::before {
+            content: "• ";
+            opacity: 0.55;
+        }
+
+        body.view-compact .card-right {
+            flex-direction: row;
+            align-items: center;
+            gap: 6px;
+        }
+
+        body.view-compact .card-actions {
+            gap: 2px;
+        }
+
+        body.view-compact .btn-card-edit,
+        body.view-compact .btn-card-delete {
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+        }
+
+        body.view-compact .account-card:hover .btn-card-edit,
+        body.view-compact .account-card:hover .btn-card-delete,
+        body.view-compact .account-card:focus-within .btn-card-edit,
+        body.view-compact .account-card:focus-within .btn-card-delete {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        body.view-compact .btn-card-login {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+        }
+
+        body.view-compact .btn-card-login img.ui-icon {
+            width: 13px;
+            height: 13px;
+        }
+
+        body.view-grid {
+            width: 720px;
+        }
+
+        body.view-grid .content-scroll {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            padding: 6px 16px 12px;
+            max-height: 430px;
+            align-content: start;
+        }
+
+        body.view-grid .empty-state {
+            grid-column: 1 / -1;
+        }
+
+        body.view-grid .account-card {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 10px 11px;
+            gap: 7px;
+            min-width: 0;
+            border-radius: var(--radius-md);
+        }
+
+        body.view-grid .card-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        body.view-grid .card-info {
+            gap: 2px;
+        }
+
+        body.view-grid .card-name {
+            font-size: 12.5px;
+        }
+
+        body.view-grid .card-user {
+            font-size: 11px;
+        }
+
+        body.view-grid .card-right {
+            position: static;
+            margin-left: 0;
+        }
+
+        body.view-grid .card-badge-row {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        body.view-grid .card-actions {
+            position: absolute;
+            bottom: 7px;
+            right: 7px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-subtle);
+            padding: 2px;
+            border-radius: var(--radius-sm);
+            gap: 2px;
+        }
+
+        body.view-grid .account-card:hover .card-actions,
+        body.view-grid .account-card:focus-within .card-actions {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        body.view-grid .btn-card-edit,
+        body.view-grid .btn-card-delete {
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+        }
+
+        body.view-grid .btn-card-login {
+            display: none;
+        }
+
+        /* ----------------------------------------------------
+           Floating Bubble Lightweight Mode (Hide Top Chrome)
+           ---------------------------------------------------- */
+        body.is-bubble-mode .header,
+        body.is-bubble-mode .session-status-bar,
+        body.is-bubble-mode .toolbar {
+            display: none !important;
+        }
+
+        body.is-bubble-mode .search-add-row {
+            padding-top: 12px;
+        }
+
+        body.is-bubble-mode .content-scroll {
+            flex: 1 1 auto;
+            max-height: none;
+        }
+
+        body.is-bubble-mode .footer {
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        body.is-bubble-mode .footer-version {
+            display: none;
         }
 
         /* Ultra-thin Minimalist Scrollbar */
@@ -1401,7 +1648,34 @@
             </svg>
             <span id="accountCountLabel">Đang tải...</span>
         </div>
-        <span class="footer-version">v1.6.0 • Lumi QuickLogin</span>
+        <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+            <span class="footer-version">v1.7.0 • Lumi QuickLogin</span>
+            <div class="view-mode-switch" id="viewModeSwitch" role="group" aria-label="Chế độ hiển thị">
+                <button type="button" class="view-mode-btn" data-view-mode="standard" title="Chế độ chuẩn (1 cột)" aria-label="Chế độ chuẩn">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                        <rect x="2.5" y="2.5" width="11" height="4.5" rx="1.2"/>
+                        <rect x="2.5" y="9" width="11" height="4.5" rx="1.2"/>
+                    </svg>
+                </button>
+                <button type="button" class="view-mode-btn" data-view-mode="compact" title="Chế độ thu gọn (Compact 1 cột)" aria-label="Chế độ thu gọn">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                        <line x1="2.5" y1="4" x2="13.5" y2="4"/>
+                        <line x1="2.5" y1="8" x2="13.5" y2="8"/>
+                        <line x1="2.5" y1="12" x2="13.5" y2="12"/>
+                    </svg>
+                </button>
+                <button type="button" class="view-mode-btn" data-view-mode="grid" title="Chế độ lưới 3 cột (Mở rộng)" aria-label="Chế độ lưới 3 cột">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2.5" width="3" height="4.5" rx="0.8"/>
+                        <rect x="6.5" y="2.5" width="3" height="4.5" rx="0.8"/>
+                        <rect x="11" y="2.5" width="3" height="4.5" rx="0.8"/>
+                        <rect x="2" y="9" width="3" height="4.5" rx="0.8"/>
+                        <rect x="6.5" y="9" width="3" height="4.5" rx="0.8"/>
+                        <rect x="11" y="9" width="3" height="4.5" rx="0.8"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
     </footer>
 
     <!-- Toast Thông báo nổi -->
