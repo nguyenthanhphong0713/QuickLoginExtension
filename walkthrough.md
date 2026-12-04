@@ -4,9 +4,13 @@
 - **Branch:** `main`
 - **Working Tree:** Clean
 - **Current Version:** `v1.8.0` (`manifest.json`, `popup.html`)
-- **Active State:** Released `v1.8.0` integrating Text Utility (`text_utility.html` / `text_utility.js`) with all 11 string/SQL modes, multi-line `%s` wrap templates, Find & Replace (`Ctrl+H`), VSCode-style multi-cursor editing, and `Ctrl+Shift+S` Swap / `Ctrl+Enter` Convert hotkeys.
+- **Active State:** Implemented Project Links Manager (`Tài khoản` / `Dự án` tabs, auto-recording on login with URL segment project naming, smart tab jump, pin/rename/delete, and `config.json` v2 export/import) in `popup.html` and `popup.js`.
 
 ## Recent Milestones & Decisions
+
+### [2026-12-04] Project Links Manager (`popup.html` / `popup.js`)
+- Added a 2-tab switcher (`Tài khoản` / `Dự án`) in `popup.html` sharing all 3 view modes (`Standard`, `Compact`, `Grid`) and `Ctrl/Cmd + K` search.
+- Updated `popup.js` to automatically record visited projects (`savedProjects` in `chrome.storage.local`) during `handleSmartLogin` using `extractProjectInfo` (extracting the 2nd URL segment such as `LUNEDEV` as default project name & key), detect `Dev`/`Staging`/`Prod` from URL, support manual save (`Lưu trang`), pin/rename/delete, smart-jump to existing open tabs by `projectKey`, and export/import `projects` alongside `accounts` in `config.json` (backward-compatible with legacy array format).
 
 ### [2026-12-04] v1.8.0 — Integrated Text Utility (`text_utility.html` / `text_utility.js`)
 - Ported all 11 conversion modes from `D:\TextUtility` (`SPLIT`, `JOIN`, `DEDUP`, `SORT_ASC`, `SORT_DESC`, `RM_EMPTY`, `SQL_IN`, `CLEAN_DB`, `REGEX`, `SQL_REPLACE_BEAUTIFY`, `SQL_REPLACE_UNBEAUTIFY`) into a 2-pane UI synced with `ql_theme`.

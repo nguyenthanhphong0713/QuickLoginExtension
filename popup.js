@@ -47,11 +47,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Biến trạng thái
     let accounts = [];
+    let savedProjects = [];
+    let activeCategory = 'accounts';
     let editingIndex = -1;
     let selectedAccountIndex = 0;
     let currentSelectedEnv = 'Dev';
     let currentAvatarData = '';
     const ENCRYPTION_SECRET = 'QL_SWITCHER_SECURE_KEY_2026';
+
+    const tabAccountsBtn = document.getElementById('tabAccountsBtn');
+    const tabProjectsBtn = document.getElementById('tabProjectsBtn');
+    const accountsTabCount = document.getElementById('accountsTabCount');
+    const projectsTabCount = document.getElementById('projectsTabCount');
 
     const isEmbeddedIframe = window.parent && window.parent !== window;
     if (isEmbeddedIframe) {
@@ -184,11 +191,33 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function isValidAccount(item) {
+        return item && typeof item === 'object' && typeof item.user === 'string' && typeof item.pass === 'string';
+    }
+
+    function isValidProject(item) {
+        return item && typeof item === 'object' && typeof item.origin === 'string' && typeof item.url === 'string';
+    }
+
     function loadFromJSONFile() {
         fetch(chrome.runtime.getURL('config.json') + '?t=' + new Date().getTime())
             .then(res => res.json())
             .then(data => {
-                accounts = data && data.length > 0 ? data : [];
+                if (Array.isArray(data)) {
+                    accounts = data.filter(isValidAccount);
+                } else if (data && typeof data === 'object') {
+                    accounts = Array.isArray(data.accounts) ? data.accounts.filter(isValidAccount) : [];
+                    if (Array.isArray(data.projects)) {
+                        savedProjects = data.projects.filter(isValidProject);
+                        saveProjects(() => {
+                            if (activeCategory === 'projects') {
+                                renderProjectCards(searchInput ? searchInput.value : '');
+                            }
+                        });
+                    }
+                } else {
+                    accounts = [];
+                }
                 saveAccountsToStorage();
             })
             .catch(err => {
@@ -256,11 +285,340 @@ document.addEventListener('DOMContentLoaded', () => {
         return AVATAR_GRADIENTS[code % AVATAR_GRADIENTS.length];
     }
 
+    function escapeHtml(text) {
+        return String(text || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function detectEnvFromUrl(url) {
+        const lower = (url || '').toLowerCase();
+        if (
+            lower.includes('localhost') ||
+            lower.includes('127.0.0.1') ||
+            lower.includes('dev.') ||
+            lower.includes('.local') ||
+            lower.includes('test.')
+        ) {
+            return 'Dev';
+        }
+        if (
+            lower.includes('stag') ||
+            lower.includes('uat') ||
+            lower.includes('demo') ||
+            lower.includes('qa.') ||
+            lower.includes('preprod')
+        ) {
+            return 'Staging';
+        }
+        return 'Prod';
+    }
+
+    function cleanProjectTitle(rawTitle, hostname) {
+        const cleaned = (rawTitle || '').trim();
+        if (!cleaned) return hostname || 'Dự án web';
+        return cleaned.replace(/\s*[-|•]\s*(Đăng nhập|Login|Sign in).*$/i, '').trim() || hostname;
+    }
+
+    function updateTabBadges() {
+        if (accountsTabCount) accountsTabCount.textContent = String(accounts.length);
+        if (projectsTabCount) projectsTabCount.textContent = String(savedProjects.length);
+    }
+
+    function loadProjects() {
+        chrome.storage.local.get(['savedProjects'], (result) => {
+            savedProjects = Array.isArray(result.savedProjects) ? result.savedProjects : [];
+            updateTabBadges();
+            if (activeCategory === 'projects') {
+                renderProjectCards(searchInput ? searchInput.value : '');
+            }
+        });
+    }
+
+    function saveProjects(callback) {
+        chrome.storage.local.set({ savedProjects }, () => {
+            updateTabBadges();
+            if (callback) callback();
+        });
+    }
+
+    function extractProjectInfo(tab) {
+        const urlObj = new URL(tab.url);
+        const pathSegments = urlObj.pathname.split('/').filter(Boolean);
+        const firstSegment = pathSegments[0] || '';
+        const genericRoutes = ['login', 'signin', 'sign-in', 'auth', 'logout', 'register', 'index.html', 'default.aspx'];
+        const isGenericRoute = !firstSegment || genericRoutes.includes(firstSegment.toLowerCase());
+
+        const projectKey = !isGenericRoute ? `${urlObj.origin}/${firstSegment}` : urlObj.origin;
+        const defaultTitle = !isGenericRoute
+            ? firstSegment
+            : cleanProjectTitle(tab.title, urlObj.hostname);
+
+        return {
+            urlObj,
+            projectKey,
+            defaultTitle
+        };
+    }
+
+    function recordProjectVisit(tab, acc) {
+        if (!tab || !tab.url) return;
+        if (
+            tab.url.startsWith('chrome://') ||
+            tab.url.startsWith('edge://') ||
+            tab.url.startsWith('chrome-extension://')
+        ) {
+            return;
+        }
+        try {
+            const { urlObj, projectKey, defaultTitle } = extractProjectInfo(tab);
+            const existingIndex = savedProjects.findIndex(
+                (item) => (item.projectKey || item.origin) === projectKey
+            );
+            const existing = existingIndex >= 0 ? savedProjects[existingIndex] : null;
+
+            const updatedEntry = {
+                projectKey,
+                origin: urlObj.origin,
+                url: tab.url,
+                hostname: urlObj.hostname,
+                title: existing && existing.customTitle ? existing.title : defaultTitle,
+                customTitle: existing ? Boolean(existing.customTitle) : false,
+                env: detectEnvFromUrl(tab.url),
+                lastUser: acc ? acc.user : (existing ? existing.lastUser : ''),
+                lastAccountName: acc ? acc.name : (existing ? existing.lastAccountName : ''),
+                pinned: existing ? Boolean(existing.pinned) : false,
+                lastUsedAt: Date.now()
+            };
+
+            if (existingIndex >= 0) {
+                savedProjects[existingIndex] = updatedEntry;
+            } else {
+                savedProjects.unshift(updatedEntry);
+            }
+
+            saveProjects(() => {
+                if (activeCategory === 'projects') {
+                    renderProjectCards(searchInput ? searchInput.value : '');
+                }
+            });
+        } catch (err) {
+            console.warn('Không thể ghi nhận link dự án:', err);
+        }
+    }
+
+    async function saveCurrentTabAsProject() {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (
+            !tab ||
+            !tab.url ||
+            tab.url.startsWith('chrome://') ||
+            tab.url.startsWith('edge://') ||
+            tab.url.startsWith('chrome-extension://')
+        ) {
+            showStatus('Không thể lưu trang hệ thống trình duyệt!', true);
+            return;
+        }
+        recordProjectVisit(tab, null);
+        showStatus('Đã lưu link dự án hiện tại!');
+    }
+
+    async function openOrSwitchProjectTab(project) {
+        if (!project || !project.url) return;
+        try {
+            const tabs = await chrome.tabs.query({ currentWindow: true });
+            const targetKey = project.projectKey || project.origin;
+            const matchedTab = tabs.find((t) => {
+                if (!t.url) return false;
+                try {
+                    const { projectKey } = extractProjectInfo(t);
+                    return projectKey === targetKey;
+                } catch (e) {
+                    return false;
+                }
+            });
+
+            project.lastUsedAt = Date.now();
+            saveProjects();
+
+            if (matchedTab && typeof matchedTab.id === 'number') {
+                await chrome.tabs.update(matchedTab.id, { active: true });
+                showStatus(`Đã chuyển tới tab: ${project.title}`);
+            } else {
+                await chrome.tabs.create({ url: project.url });
+                showStatus(`Đang mở dự án: ${project.title}`);
+            }
+            closeBubblePopover();
+        } catch (err) {
+            showStatus('Lỗi mở dự án: ' + err.message, true);
+        }
+    }
+
+    function setActiveCategory(category) {
+        activeCategory = category === 'projects' ? 'projects' : 'accounts';
+        const isProjects = activeCategory === 'projects';
+
+        if (tabAccountsBtn) {
+            tabAccountsBtn.classList.toggle('active', !isProjects);
+            tabAccountsBtn.setAttribute('aria-selected', !isProjects ? 'true' : 'false');
+        }
+        if (tabProjectsBtn) {
+            tabProjectsBtn.classList.toggle('active', isProjects);
+            tabProjectsBtn.setAttribute('aria-selected', isProjects ? 'true' : 'false');
+        }
+
+        if (searchInput) {
+            searchInput.placeholder = isProjects
+                ? 'Tìm tên dự án, domain, URL...'
+                : 'Tìm tài khoản, email, vai trò...';
+        }
+
+        if (openAddAccountBtn) {
+            const addSpan = openAddAccountBtn.querySelector('span');
+            if (addSpan) addSpan.textContent = isProjects ? 'Lưu trang' : 'Thêm';
+            openAddAccountBtn.title = isProjects
+                ? 'Lưu URL trang hiện tại vào danh sách Dự án'
+                : 'Thêm tài khoản mới';
+        }
+
+        renderActiveList(searchInput ? searchInput.value : '');
+    }
+
+    function renderActiveList(searchTerm = '') {
+        if (activeCategory === 'projects') {
+            renderProjectCards(searchTerm);
+        } else {
+            renderAccountCards(searchTerm);
+        }
+    }
+
+    function renderProjectCards(searchTerm = '') {
+        if (!accountListContainer) return;
+        accountListContainer.innerHTML = '';
+        updateTabBadges();
+
+        if (accountCountLabel) {
+            accountCountLabel.textContent = `${savedProjects.length} dự án đã lưu`;
+        }
+
+        const keyword = searchTerm.trim().toLowerCase();
+        const sortedProjects = savedProjects
+            .map((project, origIndex) => ({ ...project, origIndex }))
+            .sort((a, b) => {
+                if (Boolean(a.pinned) !== Boolean(b.pinned)) {
+                    return a.pinned ? -1 : 1;
+                }
+                return (b.lastUsedAt || 0) - (a.lastUsedAt || 0);
+            })
+            .filter((project) => {
+                if (!keyword) return true;
+                return (
+                    (project.title || '').toLowerCase().includes(keyword) ||
+                    (project.hostname || '').toLowerCase().includes(keyword) ||
+                    (project.url || '').toLowerCase().includes(keyword) ||
+                    (project.env || '').toLowerCase().includes(keyword) ||
+                    (project.lastUser || '').toLowerCase().includes(keyword)
+                );
+            });
+
+        if (sortedProjects.length === 0) {
+            if (emptyState) emptyState.style.display = 'flex';
+            return;
+        }
+        if (emptyState) emptyState.style.display = 'none';
+
+        sortedProjects.forEach((project) => {
+            const index = project.origIndex;
+            const env = project.env || 'Prod';
+            const envClass = env.toLowerCase();
+            const avatarChar = (project.title || project.hostname || 'P').trim().charAt(0).toUpperCase();
+            const avatarBg = getAvatarGradient(avatarChar);
+            const subInfo = project.lastUser
+                ? `${project.hostname} • ${project.lastUser}`
+                : project.hostname;
+
+            const card = document.createElement('div');
+            card.className = 'account-card';
+            card.dataset.projectIndex = index;
+
+            card.innerHTML = `
+                <div class="card-avatar" style="background: ${avatarBg};">
+                    ${escapeHtml(avatarChar)}
+                </div>
+                <div class="card-info">
+                    <span class="card-name" title="${escapeHtml(project.title)}">${escapeHtml(project.title)}</span>
+                    <span class="card-user" title="${escapeHtml(project.url)}">${escapeHtml(subInfo)}</span>
+                </div>
+                <div class="card-right">
+                    <div class="card-badge-row">
+                        <span class="env-badge ${envClass}">${escapeHtml(env)}</span>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-card-pin ${project.pinned ? 'pinned' : ''}" title="${project.pinned ? 'Bỏ ghim' : 'Ghim dự án'}" aria-label="Ghim dự án" data-action="pin">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="${project.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 17v5"/>
+                                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+                            </svg>
+                        </button>
+                        <button class="btn-card-edit" title="Đổi tên dự án" aria-label="Đổi tên dự án" data-action="rename">
+                            <img class="ui-icon" src="images/ui/edit.png" alt="Sửa">
+                        </button>
+                        <button class="btn-card-delete" title="Xóa dự án" aria-label="Xóa dự án" data-action="delete">
+                            <img class="ui-icon" src="images/ui/delete.png" alt="Xóa">
+                        </button>
+                        <button class="btn-card-login" title="Mở / Chuyển tới tab dự án" aria-label="Mở dự án" data-action="open">
+                            <img class="ui-icon" src="images/ui/login.png" alt="Mở">
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            card.addEventListener('click', (e) => {
+                const btn = e.target.closest('button');
+                const action = btn ? btn.dataset.action : null;
+
+                if (action === 'pin') {
+                    savedProjects[index].pinned = !savedProjects[index].pinned;
+                    saveProjects(() => renderProjectCards(searchInput ? searchInput.value : ''));
+                } else if (action === 'rename') {
+                    const nextTitle = window.prompt('Nhập tên gợi nhớ cho dự án:', savedProjects[index].title || '');
+                    if (nextTitle !== null && nextTitle.trim()) {
+                        savedProjects[index].title = nextTitle.trim();
+                        savedProjects[index].customTitle = true;
+                        saveProjects(() => renderProjectCards(searchInput ? searchInput.value : ''));
+                    }
+                } else if (action === 'delete') {
+                    savedProjects.splice(index, 1);
+                    saveProjects(() => {
+                        renderProjectCards(searchInput ? searchInput.value : '');
+                        showStatus('Đã xóa link dự án!');
+                    });
+                } else {
+                    openOrSwitchProjectTab(savedProjects[index]);
+                }
+            });
+
+            accountListContainer.appendChild(card);
+        });
+    }
+
+    if (tabAccountsBtn) {
+        tabAccountsBtn.addEventListener('click', () => setActiveCategory('accounts'));
+    }
+    if (tabProjectsBtn) {
+        tabProjectsBtn.addEventListener('click', () => setActiveCategory('projects'));
+    }
+
     // ----------------------------------------------------
     // 5. Render Danh sách Card Tài khoản
     // ----------------------------------------------------
     function renderAccountCards(searchTerm = '') {
         if (!accountListContainer) return;
+        updateTabBadges();
+        if (activeCategory !== 'accounts') return;
         accountListContainer.innerHTML = '';
         const keyword = searchTerm.trim().toLowerCase();
 
@@ -358,7 +716,7 @@ document.addEventListener('DOMContentLoaded', () => {
         searchInput.addEventListener('input', (e) => {
             const val = e.target.value;
             if (clearSearchBtn) clearSearchBtn.style.display = val ? 'block' : 'none';
-            renderAccountCards(val);
+            renderActiveList(val);
         });
     }
 
@@ -369,7 +727,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 searchInput.focus();
             }
             clearSearchBtn.style.display = 'none';
-            renderAccountCards('');
+            renderActiveList('');
         });
     }
 
@@ -387,7 +745,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (searchInput && searchInput.value) {
                 searchInput.value = '';
                 if (clearSearchBtn) clearSearchBtn.style.display = 'none';
-                renderAccountCards('');
+                renderActiveList('');
             }
         }
     });
@@ -404,6 +762,8 @@ document.addEventListener('DOMContentLoaded', () => {
             showStatus('Vui lòng mở trang web hệ thống trước!', true);
             return;
         }
+
+        recordProjectVisit(tab, acc);
 
         showStatus('Đang kiểm tra trạng thái trang web...');
 
@@ -716,7 +1076,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    if (openAddAccountBtn) openAddAccountBtn.addEventListener('click', openAddModal);
+    if (openAddAccountBtn) {
+        openAddAccountBtn.addEventListener('click', () => {
+            if (activeCategory === 'projects') {
+                saveCurrentTabAsProject();
+            } else {
+                openAddModal();
+            }
+        });
+    }
     if (toggleAddBtn) toggleAddBtn.addEventListener('click', openAddModal);
     if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
     if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
@@ -790,14 +1158,26 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Xuất file config.json
+    // Xuất file config.json (gồm cả Tài khoản và Dự án)
     if (exportConfigBtn) {
         exportConfigBtn.addEventListener('click', () => {
-            if (accounts.length === 0) {
-                showStatus('Không có tài khoản nào để xuất!', true);
+            if (accounts.length === 0 && savedProjects.length === 0) {
+                showStatus('Không có dữ liệu nào để xuất!', true);
                 return;
             }
-            const jsonString = JSON.stringify(accounts, null, 2);
+            const safeAccounts = accounts.map(acc => ({
+                name: acc.name,
+                user: acc.user,
+                pass: acc.pass.startsWith('U2Fsd') ? acc.pass : encryptPassword(acc.pass),
+                env: acc.env || getAccountEnv(acc),
+                avatar: acc.avatar || ''
+            }));
+            const exportPayload = {
+                version: 2,
+                accounts: safeAccounts,
+                projects: savedProjects
+            };
+            const jsonString = JSON.stringify(exportPayload, null, 2);
             const blob = new Blob([jsonString], { type: "application/json" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
@@ -809,7 +1189,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.removeChild(a);
                 window.URL.revokeObjectURL(url);
             }, 0);
-            showStatus('Đã xuất file config.json!');
+            showStatus(`Đã xuất config.json (${safeAccounts.length} tài khoản, ${savedProjects.length} dự án)!`);
         });
     }
 
@@ -845,6 +1225,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Bắt đầu nạp danh sách
     loadAccounts();
+    loadProjects();
 });
 
 // =========================================================================
