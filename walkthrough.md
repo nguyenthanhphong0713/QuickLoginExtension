@@ -3,10 +3,15 @@
 ## Current Active Focus
 - **Branch:** `main`
 - **Working Tree:** Clean
-- **Current Version:** `v1.7.0` (`manifest.json`, `popup.html`)
-- **Active State:** Released `v1.7.0` with 3-mode view switcher (`Standard`, `Compact` 1-col, `Grid` 3-col), lightweight Floating Bubble mode, and Antigravity context/skill docs (`AGENTS.md`, `walkthrough.md`).
+- **Current Version:** `v1.8.0` (`manifest.json`, `popup.html`)
+- **Active State:** Released `v1.8.0` integrating Text Utility (`text_utility.html` / `text_utility.js`) with all 11 string/SQL modes, multi-line `%s` wrap templates, Find & Replace (`Ctrl+H`), VSCode-style multi-cursor editing, and `Ctrl+Shift+S` Swap / `Ctrl+Enter` Convert hotkeys.
 
 ## Recent Milestones & Decisions
+
+### [2026-12-04] v1.8.0 — Integrated Text Utility (`text_utility.html` / `text_utility.js`)
+- Ported all 11 conversion modes from `D:\TextUtility` (`SPLIT`, `JOIN`, `DEDUP`, `SORT_ASC`, `SORT_DESC`, `RM_EMPTY`, `SQL_IN`, `CLEAN_DB`, `REGEX`, `SQL_REPLACE_BEAUTIFY`, `SQL_REPLACE_UNBEAUTIFY`) into a 2-pane UI synced with `ql_theme`.
+- Added expandable multi-line `Wrap string` (`%s` template), Find & Replace bar (`Ctrl + H` / `Ctrl + F`), and VSCode-style multi-cursor/column selection (`Ctrl + Shift + ↑↓←→` / `Shift + Alt + ↑↓←→`, `Alt + ↑↓` move lines, `Tab`/`Shift+Tab` indent).
+- Added `Text Utility` button to `popup.html` 4-column toolbar, `🔧 Text Utility` context menu in `background.js`, and `Alt + T` (`open_text_utility`) command in `manifest.json`.
 
 ### [2026-12-03] v1.7.0 — 3-Mode View Switcher & Lightweight Floating Bubble
 - Added a segmented view-mode switcher (`#viewModeSwitch`) in `popup.html` footer (unified across both main popup and Floating Bubble) with CSS layouts for `standard` (`392px`), `view-compact` (dense 1-row tiles, hover-only edit/delete actions), and `view-grid` (`720px`, 3-column CSS Grid).

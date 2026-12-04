@@ -394,13 +394,13 @@
         }
 
         /* ----------------------------------------------------
-           3. Toolbar: 3 Action Segmented Buttons
+           3. Toolbar: 4 Action Segmented Buttons
            ---------------------------------------------------- */
         .toolbar {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             flex-shrink: 0;
-            gap: 7px;
+            gap: 6px;
             padding: 10px 16px 4px;
         }
 
@@ -408,20 +408,28 @@
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             color: var(--text-main);
-            padding: 8px 6px;
+            padding: 7px 4px;
             border-radius: var(--radius-md);
-            font-size: 11.5px;
+            font-size: 10.5px;
             font-weight: 600;
             letter-spacing: -0.01em;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 3px;
             cursor: pointer;
             transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
             box-shadow: var(--shadow-subtle);
             white-space: nowrap;
             outline: none;
+        }
+
+        body.view-grid .tool-btn {
+            flex-direction: row;
+            padding: 8px 6px;
+            gap: 6px;
+            font-size: 11.5px;
         }
 
         .tool-btn:hover {
@@ -1602,6 +1610,16 @@
             <img class="ui-icon" src="images/ui/icon-picker.png" alt="">
             <span>Icon Picker</span>
         </button>
+        <button class="tool-btn" id="openTextUtilityBtn"
+            title="Mở Text Utility — Chuyển đổi chuỗi & SQL Formatter (Alt+T)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" style="color: var(--primary);">
+                <path d="M4 7V4h16v3" />
+                <path d="M9 20h6" />
+                <path d="M12 4v16" />
+            </svg>
+            <span>Text Utility</span>
+        </button>
     </div>
 
     <!-- 4. Search and Add Bar (Thêm tài khoản ở ngay đầu) -->
@@ -1649,7 +1667,7 @@
             <span id="accountCountLabel">Đang tải...</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
-            <span class="footer-version">v1.7.0 • Lumi QuickLogin</span>
+            <span class="footer-version">v1.8.0 • Lumi QuickLogin</span>
             <div class="view-mode-switch" id="viewModeSwitch" role="group" aria-label="Chế độ hiển thị">
                 <button type="button" class="view-mode-btn" data-view-mode="standard" title="Chế độ chuẩn (1 cột)" aria-label="Chế độ chuẩn">
                     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">

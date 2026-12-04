@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const switchUserBtn = document.getElementById('switchUserBtn');
     const clearCacheBtn = document.getElementById('clearCacheBtn');
     const openIconPickerBtn = document.getElementById('openIconPickerBtn');
+    const openTextUtilityBtn = document.getElementById('openTextUtilityBtn');
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const themeMoonIcon = document.getElementById('themeMoonIcon');
     const themeSunIcon = document.getElementById('themeSunIcon');
@@ -533,6 +534,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (openIconPickerBtn) {
         openIconPickerBtn.addEventListener('click', () => {
             chrome.tabs.create({ url: chrome.runtime.getURL('icon_picker.html') });
+        });
+    }
+
+    // ----------------------------------------------------
+    // 9c. Nút Mở Text Utility
+    // ----------------------------------------------------
+    if (openTextUtilityBtn) {
+        openTextUtilityBtn.addEventListener('click', () => {
+            chrome.tabs.create({ url: chrome.runtime.getURL('text_utility.html') });
         });
     }
 

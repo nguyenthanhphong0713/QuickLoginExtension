@@ -2,7 +2,7 @@
 
 ## 1. Project Overview & Tech Stack
 
-**Lumi QuickLogin ERP** (v1.7.0) is a Chrome/Edge Browser Extension built on **Manifest V3** using **Vanilla JavaScript (ES6+)**, **HTML5/CSS3**, and **CryptoJS (AES-256)** with **no external runtime bundler**.
+**Lumi QuickLogin ERP** (v1.8.0) is a Chrome/Edge Browser Extension built on **Manifest V3** using **Vanilla JavaScript (ES6+)**, **HTML5/CSS3**, and **CryptoJS (AES-256)** with **no external runtime bundler**.
 
 ### Core Capabilities
 - **Multi-Account Switching & Auto-Fill**: Manages accounts across environments (`Dev`, `Staging`, `Prod`) in `chrome.storage.local` and auto-fills login forms on standard and SPA pages (React, Angular, Vue) via Native Value Setter.
@@ -13,6 +13,7 @@
 - **Shadow DOM Comment Templates**: Context menu (`Add comment` -> `Danh mục`, `Chứng từ`, `Report`) opens a Shadow DOM modal with dynamic `[$placeholder]` inputs and injects text via `document.execCommand('insertText')` with prototype/Range fallbacks.
 - **Arito Portal User Switcher**: 1-click toggle between base user and support user on `id.arito.net` (`sysappregistersupport` / `SwitchUser`).
 - **Arito Icon Picker (`Alt + I`, `Alt + 1/2/3`)**: Interactive CSS sprite coordinate & CSS snippet picker (`-X, -Y`) with zoom, custom sprite upload, and history.
+- **Text Utility (`Alt + T`)**: 2-pane string & SQL utility (`text_utility.html` / `text_utility.js`) supporting 11 modes (`SPLIT`, `JOIN`, `DEDUP`, `SORT_ASC`, `SORT_DESC`, `RM_EMPTY`, `SQL_IN`, `CLEAN_DB`, `REGEX`, `SQL_REPLACE_BEAUTIFY`, `SQL_REPLACE_UNBEAUTIFY`) with real-time preview, presets, wrap templates, and Dark/Light theme.
 - **Configuration Import/Export**: Imports/exports account lists via `config.json`.
 
 ---
@@ -29,6 +30,8 @@
 | `popup.js` | Popup logic: account CRUD, AES-256 encryption/decryption, 1-click tile login (`handleSmartLogin`), `checkLoginStatus`/`fillAndLogin`/`triggerLogout`/`triggerSwitchUser` injected scripts, `config.json` export/reset, and `CLOSE_QL_BUBBLE` iframe messaging. |
 | `icon_picker.html` | UI for the Arito Icon Picker tool (by PhuocTL, integrated by Lumi QuickLogin ERP Team). |
 | `icon_picker.js` | Icon Picker logic: sprite sheet rendering, `Alt + 1/2/3` tab switching, zoom slider, coordinate calculation, clipboard copy (`Ctrl + C`), and recent icon history. |
+| `text_utility.html` | UI for the integrated Text Utility tool (2-pane editor, mode controls, presets, Dark/Light theme). |
+| `text_utility.js` | Text Utility engine: 11 string/SQL conversion modes including AST-based `SQL REPLACE / CASE` Beautify & Unbeautify. |
 | `ChooseIcon.html` | Backward-compatibility redirect page forwarding to `icon_picker.html`. |
 | `config.json` | Default seed account list (with AES-encrypted passwords). |
 | `crypto-js.min.js` / `crypto-js.js` | CryptoJS AES-256 library loaded by `popup.html`. |

@@ -44,6 +44,8 @@ chrome.commands.onCommand.addListener(async (command) => {
         }
     } else if (command === 'open_icon_picker') {
         chrome.tabs.create({ url: chrome.runtime.getURL('icon_picker.html') });
+    } else if (command === 'open_text_utility') {
+        chrome.tabs.create({ url: chrome.runtime.getURL('text_utility.html') });
     }
 });
 
@@ -56,6 +58,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     }
     if (request.action === 'open_icon_picker') {
         chrome.tabs.create({ url: chrome.runtime.getURL('icon_picker.html') });
+        sendResponse({ success: true });
+        return true;
+    }
+    if (request.action === 'open_text_utility') {
+        chrome.tabs.create({ url: chrome.runtime.getURL('text_utility.html') });
         sendResponse({ success: true });
         return true;
     }
@@ -103,6 +110,13 @@ function setupContextMenus() {
             title: "🎨 Arito Icon Picker",
             contexts: ["all"]
         });
+
+        // 5. Text Utility
+        chrome.contextMenus.create({
+            id: "open_text_utility_tool",
+            title: "🔧 Text Utility (Xử lý chuỗi)",
+            contexts: ["all"]
+        });
     });
 }
 
@@ -119,6 +133,10 @@ chrome.runtime.onStartup.addListener(() => {
 chrome.contextMenus.onClicked.addListener((info, tab) => {
     if (info.menuItemId === 'open_arito_icon_picker') {
         chrome.tabs.create({ url: chrome.runtime.getURL('icon_picker.html') });
+        return;
+    }
+    if (info.menuItemId === 'open_text_utility_tool') {
+        chrome.tabs.create({ url: chrome.runtime.getURL('text_utility.html') });
         return;
     }
 
