@@ -8,9 +8,9 @@
 
 ## Recent Milestones & Decisions
 
-### [2026-12-04] Project Links Manager (`popup.html` / `popup.js`)
-- Added a 2-tab switcher (`Tài khoản` / `Dự án`) in `popup.html` sharing all 3 view modes (`Standard`, `Compact`, `Grid`) and `Ctrl/Cmd + K` search.
-- Updated `popup.js` to automatically record visited projects (`savedProjects` in `chrome.storage.local`) during `handleSmartLogin` using `extractProjectInfo` (extracting the 2nd URL segment such as `LUNEDEV` as default project name & key), detect `Dev`/`Staging`/`Prod` from URL, support manual save (`Lưu trang`), pin/rename/delete, smart-jump to existing open tabs by `projectKey`, and export/import `projects` alongside `accounts` in `config.json` (backward-compatible with legacy array format).
+### [2026-12-04] Project Links Manager (`popup.html` / `popup.js` / `content.js`)
+- Added a 2-tab switcher (`Tài khoản` / `Dự án`) and a bottom-sheet Project Edit Modal (`#projectModalOverlay`) in `popup.html` for editing project title, URL, environment (`Dev`/`Staging`/`Prod`), default account, and `autoSubmit` mode (auto-login vs. fill-only).
+- Updated `popup.js` and `content.js` to support `autoSubmit: false` (fill username & password without auto-clicking submit), auto-record visited projects trimmed to base project URL (`origin/projectSegment`, e.g. `.../LUNEDEV`) via `extractProjectInfo`, smart-jump to existing open tabs, and export/import `projects` in `config.json` v2.
 
 ### [2026-12-04] v1.8.0 — Integrated Text Utility (`text_utility.html` / `text_utility.js`)
 - Ported all 11 conversion modes from `D:\TextUtility` (`SPLIT`, `JOIN`, `DEDUP`, `SORT_ASC`, `SORT_DESC`, `RM_EMPTY`, `SQL_IN`, `CLEAN_DB`, `REGEX`, `SQL_REPLACE_BEAUTIFY`, `SQL_REPLACE_UNBEAUTIFY`) into a 2-pane UI synced with `ql_theme`.

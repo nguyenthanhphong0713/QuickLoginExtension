@@ -383,13 +383,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const updatedEntry = {
                 projectKey,
                 origin: urlObj.origin,
-                url: tab.url,
+                url: existing && existing.customUrl ? existing.url : projectKey,
                 hostname: urlObj.hostname,
                 title: existing && existing.customTitle ? existing.title : defaultTitle,
                 customTitle: existing ? Boolean(existing.customTitle) : false,
-                env: detectEnvFromUrl(tab.url),
+                customUrl: existing ? Boolean(existing.customUrl) : false,
+                env: existing ? existing.env : detectEnvFromUrl(tab.url),
                 lastUser: acc ? acc.user : (existing ? existing.lastUser : ''),
                 lastAccountName: acc ? acc.name : (existing ? existing.lastAccountName : ''),
+                autoSubmit: existing && typeof existing.autoSubmit === 'boolean' ? existing.autoSubmit : true,
                 pinned: existing ? Boolean(existing.pinned) : false,
                 lastUsedAt: Date.now()
             };
@@ -426,9 +428,23 @@ document.addEventListener('DOMContentLoaded', () => {
         showStatus('Đã lưu link dự án hiện tại!');
     }
 
+    function findAccountForProject(project) {
+        if (!project || !project.lastUser) return null;
+        return (
+            accounts.find(
+                (acc) => acc.user === project.lastUser && (!project.lastAccountName || acc.name === project.lastAccountName)
+            ) ||
+            accounts.find((acc) => acc.user === project.lastUser) ||
+            null
+        );
+    }
+
     async function openOrSwitchProjectTab(project) {
         if (!project || !project.url) return;
         try {
+            const matchedAccount = findAccountForProject(project);
+            const realPassword = matchedAccount ? decryptPassword(matchedAccount.pass) : '';
+
             const tabs = await chrome.tabs.query({ currentWindow: true });
             const targetKey = project.projectKey || project.origin;
             const matchedTab = tabs.find((t) => {
@@ -446,10 +462,56 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (matchedTab && typeof matchedTab.id === 'number') {
                 await chrome.tabs.update(matchedTab.id, { active: true });
+                if (matchedAccount && realPassword) {
+                    const shouldAutoSubmit = project.autoSubmit !== false;
+                    try {
+                        const frameResults = await chrome.scripting.executeScript({
+                            target: { tabId: matchedTab.id, allFrames: true },
+                            world: "MAIN",
+                            func: checkLoginStatus
+                        }) || [];
+                        const loginFrameIds = frameResults
+                            .filter((r) => r && r.result && r.result.hasLoginForm && typeof r.frameId === 'number')
+                            .map((r) => r.frameId);
+                        if (loginFrameIds.length > 0) {
+                            await chrome.scripting.executeScript({
+                                target: { tabId: matchedTab.id, frameIds: loginFrameIds },
+                                func: fillAndLogin,
+                                args: [matchedAccount.user, realPassword, shouldAutoSubmit]
+                            });
+                            showStatus(
+                                shouldAutoSubmit
+                                    ? `Đã chuyển tab & tự đăng nhập: ${matchedAccount.user}`
+                                    : `Đã chuyển tab & điền sẵn mật khẩu: ${matchedAccount.user}`
+                            );
+                            closeBubblePopover();
+                            return;
+                        }
+                    } catch (err) {
+                        console.warn('Không thể kiểm tra/điền form trên tab đang mở:', err);
+                    }
+                }
                 showStatus(`Đã chuyển tới tab: ${project.title}`);
             } else {
+                if (matchedAccount && realPassword) {
+                    const shouldAutoSubmit = project.autoSubmit !== false;
+                    await chrome.storage.local.set({
+                        autoLogin: {
+                            username: matchedAccount.user,
+                            password: realPassword,
+                            autoSubmit: shouldAutoSubmit,
+                            timestamp: Date.now()
+                        }
+                    });
+                    showStatus(
+                        shouldAutoSubmit
+                            ? `Đang mở ${project.title} & tự đăng nhập: ${matchedAccount.user}...`
+                            : `Đang mở ${project.title} & điền sẵn mật khẩu...`
+                    );
+                } else {
+                    showStatus(`Đang mở dự án: ${project.title}`);
+                }
                 await chrome.tabs.create({ url: project.url });
-                showStatus(`Đang mở dự án: ${project.title}`);
             }
             closeBubblePopover();
         } catch (err) {
@@ -461,7 +523,153 @@ document.addEventListener('DOMContentLoaded', () => {
         activeCategory = category === 'projects' ? 'projects' : 'accounts';
         const isProjects = activeCategory === 'projects';
 
-        if (tabAccountsBtn) {
+        // ----------------------------------------------------
+    // 5c. Modal Chỉnh sửa Dự án
+    // ----------------------------------------------------
+    const projectModalOverlay = document.getElementById('projectModalOverlay');
+    const closeProjectModalBtn = document.getElementById('closeProjectModalBtn');
+    const cancelProjectModalBtn = document.getElementById('cancelProjectModalBtn');
+    const saveProjectBtn = document.getElementById('saveProjectBtn');
+    const projTitleInput = document.getElementById('projTitleInput');
+    const projUrlInput = document.getElementById('projUrlInput');
+    const projAccountSelect = document.getElementById('projAccountSelect');
+    const projAutoSubmitToggle = document.getElementById('projAutoSubmitToggle');
+    const projEnvOptions = document.querySelectorAll('[data-proj-env]');
+
+    let editingProjectIndex = -1;
+    let currentProjectEnv = 'Dev';
+
+    function updateProjEnvSelectorUI() {
+        projEnvOptions.forEach((opt) => {
+            opt.classList.toggle('selected', opt.dataset.projEnv === currentProjectEnv);
+        });
+    }
+
+    projEnvOptions.forEach((opt) => {
+        opt.addEventListener('click', () => {
+            currentProjectEnv = opt.dataset.projEnv;
+            updateProjEnvSelectorUI();
+        });
+    });
+
+    function populateProjectAccountSelect(project) {
+        if (!projAccountSelect) return;
+        projAccountSelect.innerHTML = '<option value="">-- Không chọn tài khoản mặc định --</option>';
+
+        let selectedIdx = '';
+        accounts.forEach((acc, idx) => {
+            const env = acc.env || getAccountEnv(acc);
+            const option = document.createElement('option');
+            option.value = String(idx);
+            option.textContent = `${acc.name || acc.user} (${acc.user}) [${env}]`;
+            projAccountSelect.appendChild(option);
+
+            if (
+                selectedIdx === '' &&
+                project.lastUser &&
+                acc.user === project.lastUser &&
+                (!project.lastAccountName || acc.name === project.lastAccountName)
+            ) {
+                selectedIdx = String(idx);
+            }
+        });
+
+        if (selectedIdx === '' && project.lastUser) {
+            const fallbackIdx = accounts.findIndex((acc) => acc.user === project.lastUser);
+            if (fallbackIdx >= 0) selectedIdx = String(fallbackIdx);
+        }
+        projAccountSelect.value = selectedIdx;
+    }
+
+    function openProjectEditModal(index) {
+        const project = savedProjects[index];
+        if (!project || !projectModalOverlay) return;
+        editingProjectIndex = index;
+
+        if (projTitleInput) projTitleInput.value = project.title || '';
+        if (projUrlInput) projUrlInput.value = project.url || '';
+        currentProjectEnv = project.env || 'Dev';
+        updateProjEnvSelectorUI();
+        populateProjectAccountSelect(project);
+        if (projAutoSubmitToggle) {
+            projAutoSubmitToggle.checked = project.autoSubmit !== false;
+        }
+
+        projectModalOverlay.classList.add('open');
+        setTimeout(() => {
+            if (projTitleInput) {
+                projTitleInput.focus();
+                projTitleInput.select();
+            }
+        }, 120);
+    }
+
+    function closeProjectModal() {
+        if (projectModalOverlay) {
+            projectModalOverlay.classList.remove('open');
+        }
+        editingProjectIndex = -1;
+    }
+
+    if (closeProjectModalBtn) closeProjectModalBtn.addEventListener('click', closeProjectModal);
+    if (cancelProjectModalBtn) cancelProjectModalBtn.addEventListener('click', closeProjectModal);
+    if (projectModalOverlay) {
+        projectModalOverlay.addEventListener('click', (e) => {
+            if (e.target === projectModalOverlay) closeProjectModal();
+        });
+    }
+
+    if (saveProjectBtn) {
+        saveProjectBtn.addEventListener('click', () => {
+            if (editingProjectIndex < 0 || editingProjectIndex >= savedProjects.length) return;
+            const targetProject = savedProjects[editingProjectIndex];
+
+            const nextTitle = projTitleInput ? projTitleInput.value.trim() : '';
+            const nextUrl = projUrlInput ? projUrlInput.value.trim() : '';
+            if (!nextTitle) {
+                showStatus('Vui lòng nhập tên dự án!', true);
+                return;
+            }
+            if (!nextUrl) {
+                showStatus('Vui lòng nhập URL dự án!', true);
+                return;
+            }
+
+            try {
+                const parsedUrl = new URL(nextUrl);
+                targetProject.url = parsedUrl.href;
+                targetProject.customUrl = true;
+                targetProject.origin = parsedUrl.origin;
+                targetProject.hostname = parsedUrl.hostname;
+            } catch (e) {
+                showStatus('URL dự án không hợp lệ!', true);
+                return;
+            }
+
+            targetProject.title = nextTitle;
+            targetProject.customTitle = true;
+            targetProject.env = currentProjectEnv;
+            targetProject.autoSubmit = projAutoSubmitToggle ? projAutoSubmitToggle.checked : true;
+
+            const selectedAccountIdx = projAccountSelect ? projAccountSelect.value : '';
+            if (selectedAccountIdx !== '' && accounts[Number(selectedAccountIdx)]) {
+                const chosenAcc = accounts[Number(selectedAccountIdx)];
+                targetProject.lastUser = chosenAcc.user;
+                targetProject.lastAccountName = chosenAcc.name || '';
+            } else {
+                targetProject.lastUser = '';
+                targetProject.lastAccountName = '';
+            }
+
+            saveProjects(() => {
+                renderProjectCards(searchInput ? searchInput.value : '');
+                closeProjectModal();
+                showStatus('Đã cập nhật cấu hình dự án!');
+            });
+        });
+    }
+
+    if (tabAccountsBtn) {
             tabAccountsBtn.classList.toggle('active', !isProjects);
             tabAccountsBtn.setAttribute('aria-selected', !isProjects ? 'true' : 'false');
         }
@@ -536,9 +744,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const envClass = env.toLowerCase();
             const avatarChar = (project.title || project.hostname || 'P').trim().charAt(0).toUpperCase();
             const avatarBg = getAvatarGradient(avatarChar);
+            const modeTag = project.autoSubmit === false ? ' • Chỉ điền sẵn' : '';
             const subInfo = project.lastUser
-                ? `${project.hostname} • ${project.lastUser}`
-                : project.hostname;
+                ? `${project.hostname} • ${project.lastUser}${modeTag}`
+                : `${project.hostname}${modeTag}`;
 
             const card = document.createElement('div');
             card.className = 'account-card';
@@ -584,12 +793,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     savedProjects[index].pinned = !savedProjects[index].pinned;
                     saveProjects(() => renderProjectCards(searchInput ? searchInput.value : ''));
                 } else if (action === 'rename') {
-                    const nextTitle = window.prompt('Nhập tên gợi nhớ cho dự án:', savedProjects[index].title || '');
-                    if (nextTitle !== null && nextTitle.trim()) {
-                        savedProjects[index].title = nextTitle.trim();
-                        savedProjects[index].customTitle = true;
-                        saveProjects(() => renderProjectCards(searchInput ? searchInput.value : ''));
-                    }
+                    openProjectEditModal(index);
                 } else if (action === 'delete') {
                     savedProjects.splice(index, 1);
                     saveProjects(() => {
@@ -602,6 +806,152 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             accountListContainer.appendChild(card);
+        });
+    }
+
+    // ----------------------------------------------------
+    // 5c. Modal Chỉnh sửa Dự án
+    // ----------------------------------------------------
+    const projectModalOverlay = document.getElementById('projectModalOverlay');
+    const closeProjectModalBtn = document.getElementById('closeProjectModalBtn');
+    const cancelProjectModalBtn = document.getElementById('cancelProjectModalBtn');
+    const saveProjectBtn = document.getElementById('saveProjectBtn');
+    const projTitleInput = document.getElementById('projTitleInput');
+    const projUrlInput = document.getElementById('projUrlInput');
+    const projAccountSelect = document.getElementById('projAccountSelect');
+    const projAutoSubmitToggle = document.getElementById('projAutoSubmitToggle');
+    const projEnvOptions = document.querySelectorAll('[data-proj-env]');
+
+    let editingProjectIndex = -1;
+    let currentProjectEnv = 'Dev';
+
+    function updateProjEnvSelectorUI() {
+        projEnvOptions.forEach((opt) => {
+            opt.classList.toggle('selected', opt.dataset.projEnv === currentProjectEnv);
+        });
+    }
+
+    projEnvOptions.forEach((opt) => {
+        opt.addEventListener('click', () => {
+            currentProjectEnv = opt.dataset.projEnv;
+            updateProjEnvSelectorUI();
+        });
+    });
+
+    function populateProjectAccountSelect(project) {
+        if (!projAccountSelect) return;
+        projAccountSelect.innerHTML = '<option value="">-- Không chọn tài khoản mặc định --</option>';
+
+        let selectedIdx = '';
+        accounts.forEach((acc, idx) => {
+            const env = acc.env || getAccountEnv(acc);
+            const option = document.createElement('option');
+            option.value = String(idx);
+            option.textContent = `${acc.name || acc.user} (${acc.user}) [${env}]`;
+            projAccountSelect.appendChild(option);
+
+            if (
+                selectedIdx === '' &&
+                project.lastUser &&
+                acc.user === project.lastUser &&
+                (!project.lastAccountName || acc.name === project.lastAccountName)
+            ) {
+                selectedIdx = String(idx);
+            }
+        });
+
+        if (selectedIdx === '' && project.lastUser) {
+            const fallbackIdx = accounts.findIndex((acc) => acc.user === project.lastUser);
+            if (fallbackIdx >= 0) selectedIdx = String(fallbackIdx);
+        }
+        projAccountSelect.value = selectedIdx;
+    }
+
+    function openProjectEditModal(index) {
+        const project = savedProjects[index];
+        if (!project || !projectModalOverlay) return;
+        editingProjectIndex = index;
+
+        if (projTitleInput) projTitleInput.value = project.title || '';
+        if (projUrlInput) projUrlInput.value = project.url || '';
+        currentProjectEnv = project.env || 'Dev';
+        updateProjEnvSelectorUI();
+        populateProjectAccountSelect(project);
+        if (projAutoSubmitToggle) {
+            projAutoSubmitToggle.checked = project.autoSubmit !== false;
+        }
+
+        projectModalOverlay.classList.add('open');
+        setTimeout(() => {
+            if (projTitleInput) {
+                projTitleInput.focus();
+                projTitleInput.select();
+            }
+        }, 120);
+    }
+
+    function closeProjectModal() {
+        if (projectModalOverlay) {
+            projectModalOverlay.classList.remove('open');
+        }
+        editingProjectIndex = -1;
+    }
+
+    if (closeProjectModalBtn) closeProjectModalBtn.addEventListener('click', closeProjectModal);
+    if (cancelProjectModalBtn) cancelProjectModalBtn.addEventListener('click', closeProjectModal);
+    if (projectModalOverlay) {
+        projectModalOverlay.addEventListener('click', (e) => {
+            if (e.target === projectModalOverlay) closeProjectModal();
+        });
+    }
+
+    if (saveProjectBtn) {
+        saveProjectBtn.addEventListener('click', () => {
+            if (editingProjectIndex < 0 || editingProjectIndex >= savedProjects.length) return;
+            const targetProject = savedProjects[editingProjectIndex];
+
+            const nextTitle = projTitleInput ? projTitleInput.value.trim() : '';
+            const nextUrl = projUrlInput ? projUrlInput.value.trim() : '';
+            if (!nextTitle) {
+                showStatus('Vui lòng nhập tên dự án!', true);
+                return;
+            }
+            if (!nextUrl) {
+                showStatus('Vui lòng nhập URL dự án!', true);
+                return;
+            }
+
+            try {
+                const parsedUrl = new URL(nextUrl);
+                targetProject.url = parsedUrl.href;
+                targetProject.customUrl = true;
+                targetProject.origin = parsedUrl.origin;
+                targetProject.hostname = parsedUrl.hostname;
+            } catch (e) {
+                showStatus('URL dự án không hợp lệ!', true);
+                return;
+            }
+
+            targetProject.title = nextTitle;
+            targetProject.customTitle = true;
+            targetProject.env = currentProjectEnv;
+            targetProject.autoSubmit = projAutoSubmitToggle ? projAutoSubmitToggle.checked : true;
+
+            const selectedAccountIdx = projAccountSelect ? projAccountSelect.value : '';
+            if (selectedAccountIdx !== '' && accounts[Number(selectedAccountIdx)]) {
+                const chosenAcc = accounts[Number(selectedAccountIdx)];
+                targetProject.lastUser = chosenAcc.user;
+                targetProject.lastAccountName = chosenAcc.name || '';
+            } else {
+                targetProject.lastUser = '';
+                targetProject.lastAccountName = '';
+            }
+
+            saveProjects(() => {
+                renderProjectCards(searchInput ? searchInput.value : '');
+                closeProjectModal();
+                showStatus('Đã cập nhật cấu hình dự án!');
+            });
         });
     }
 
@@ -740,7 +1090,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 searchInput.select();
             }
         } else if (e.key === 'Escape') {
-            if (accountModalOverlay && accountModalOverlay.classList.contains('open')) {
+            if (projectModalOverlay && projectModalOverlay.classList.contains('open')) {
+                closeProjectModal();
+            } else if (accountModalOverlay && accountModalOverlay.classList.contains('open')) {
                 accountModalOverlay.classList.remove('open');
             } else if (searchInput && searchInput.value) {
                 searchInput.value = '';
@@ -1297,7 +1649,7 @@ function checkLoginStatus() {
 /**
  * Điền thông tin và submit form đăng nhập
  */
-function fillAndLogin(username, password) {
+function fillAndLogin(username, password, autoSubmit = true) {
     const isVisible = (el) => {
         if (!el) return false;
         try {
@@ -1364,7 +1716,7 @@ function fillAndLogin(username, password) {
         passField.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    if (userField || passField) {
+    if ((userField || passField) && autoSubmit !== false) {
         // Tìm và click nút Submit (Được tối ưu cho nhiều case, loại trừ triệt để thẻ LABEL)
         setTimeout(() => {
             function findSubmitButton(pField, uField) {

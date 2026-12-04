@@ -5,7 +5,7 @@ function checkAndAutoLogin() {
         // Nếu không có yêu cầu đăng nhập tự động thì bỏ qua
         if (!result.autoLogin) return;
 
-        const { username, password, timestamp } = result.autoLogin;
+        const { username, password, timestamp, autoSubmit } = result.autoLogin;
         const now = new Date().getTime();
 
         // Kiểm tra quá hạn: quá 2 phút (120000ms) tính từ lúc nhấn Nút Đăng xuất thì xóa bỏ cờ (tránh dính flag auto liên tục)
@@ -15,7 +15,7 @@ function checkAndAutoLogin() {
         }
 
         // Thực hiện Cố gắng tìm và điền form
-        const isFilled = autoFillAndLogin(username, password);
+        const isFilled = autoFillAndLogin(username, password, autoSubmit !== false);
 
         // Nếu điền và submit thành công, xóa cờ để kết thúc chu trình "Đăng xuất & Đăng nhập lại"
         if (isFilled) {
@@ -24,7 +24,7 @@ function checkAndAutoLogin() {
     });
 }
 
-function autoFillAndLogin(username, password) {
+function autoFillAndLogin(username, password, autoSubmit = true) {
     // 1. Tìm ô Username / Email 
     const userSelectors = [
         'input[type="text"][name*="user" i]', 'input[type="text"][name*="email" i]', 'input[type="text"][id*="user" i]',
@@ -82,6 +82,10 @@ function autoFillAndLogin(username, password) {
     }
 
     // 3. Tìm và click nút Submit (Được tối ưu cho nhiều case, loại trừ triệt để thẻ LABEL)
+    if (autoSubmit === false) {
+        return true;
+    }
+
     setTimeout(() => {
         function findSubmitButton(pField, uField) {
             const form = pField?.form || uField?.form || pField?.closest('form') || uField?.closest('form');
@@ -252,6 +256,7 @@ function autoFillAndLogin(username, password) {
 
 // Lần 1: Chạy hàm ngay khi script được nhúng
 checkAndAutoLogin();
+setTimeout(checkAndAutoLogin, 800);
 setTimeout(checkAndAutoLogin, 2500);
 
 const hideFabButton = () => {

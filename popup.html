@@ -654,6 +654,49 @@
             height: 22px;
             min-width: 22px;
         }
+
+        .toggle-row-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-app);
+            cursor: pointer;
+            transition: border-color 0.16s ease, background 0.16s ease;
+        }
+
+        .toggle-row-card:hover {
+            border-color: var(--border-hover);
+            background: var(--bg-card-hover);
+        }
+
+        .toggle-row-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .toggle-row-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .toggle-row-sub {
+            font-size: 10.5px;
+            color: var(--text-muted);
+        }
+
+        .toggle-row-card input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
             cursor: pointer;
             transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
             box-shadow: 0 2px 8px var(--primary-glow);
@@ -1897,6 +1940,63 @@
                 <button class="btn-outline" id="exportConfigBtn" title="Tải xuống file config.json">
                     <img class="ui-icon" src="images/ui/export.png" alt="">
                     <span>Xuất JSON</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7b. Modal Chỉnh sửa Dự án -->
+    <div class="modal-overlay" id="projectModalOverlay">
+        <div class="modal-sheet" id="editProjectSection">
+            <div class="modal-drag-handle"></div>
+            <div class="modal-header">
+                <h4 class="modal-title">Chỉnh sửa Dự án</h4>
+                <button class="icon-btn" id="closeProjectModalBtn" aria-label="Close">
+                    <img class="ui-icon" src="images/ui/close.png" alt="Close">
+                </button>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" for="projTitleInput">Tên dự án</label>
+                <input type="text" class="form-control" id="projTitleInput" placeholder="VD: LUNEDEV">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" for="projUrlInput">URL dự án</label>
+                <input type="text" class="form-control" id="projUrlInput" placeholder="http://dev.arito.vn:8080/LUNEDEV/erp">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Môi trường</label>
+                <div class="env-selector" id="projEnvSelector">
+                    <div class="env-option selected" data-proj-env="Dev">Dev</div>
+                    <div class="env-option" data-proj-env="Staging">Staging</div>
+                    <div class="env-option" data-proj-env="Prod">Prod</div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" for="projAccountSelect">Tài khoản mặc định</label>
+                <select class="form-control" id="projAccountSelect">
+                    <option value="">-- Không chọn tài khoản mặc định --</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label class="toggle-row-card" for="projAutoSubmitToggle">
+                    <div class="toggle-row-info">
+                        <span class="toggle-row-title">Tự động bấm Đăng nhập</span>
+                        <span class="toggle-row-sub">Tắt để chỉ điền sẵn tài khoản &amp; mật khẩu, tự login sau</span>
+                    </div>
+                    <input type="checkbox" id="projAutoSubmitToggle" checked>
+                </label>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn-modal-cancel" id="cancelProjectModalBtn">Hủy</button>
+                <button class="btn-modal-save" id="saveProjectBtn">
+                    <img class="ui-icon" src="images/ui/save.png" alt="">
+                    <span>Lưu dự án</span>
                 </button>
             </div>
         </div>
