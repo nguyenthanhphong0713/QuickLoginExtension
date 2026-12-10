@@ -1090,7 +1090,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 searchInput.select();
             }
         } else if (e.key === 'Escape') {
-            if (projectModalOverlay && projectModalOverlay.classList.contains('open')) {
+            if (settingsModalOverlay && settingsModalOverlay.classList.contains('open')) {
+                closeSettingsModal();
+            } else if (projectModalOverlay && projectModalOverlay.classList.contains('open')) {
                 closeProjectModal();
             } else if (accountModalOverlay && accountModalOverlay.classList.contains('open')) {
                 accountModalOverlay.classList.remove('open');
@@ -1437,7 +1439,28 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-    if (toggleAddBtn) toggleAddBtn.addEventListener('click', openAddModal);
+    const settingsModalOverlay = document.getElementById('settingsModalOverlay');
+    const closeSettingsModalBtn = document.getElementById('closeSettingsModalBtn');
+
+    function openSettingsModal() {
+        if (settingsModalOverlay) {
+            settingsModalOverlay.classList.add('open');
+        }
+    }
+
+    function closeSettingsModal() {
+        if (settingsModalOverlay) {
+            settingsModalOverlay.classList.remove('open');
+        }
+    }
+
+    if (toggleAddBtn) toggleAddBtn.addEventListener('click', openSettingsModal);
+    if (closeSettingsModalBtn) closeSettingsModalBtn.addEventListener('click', closeSettingsModal);
+    if (settingsModalOverlay) {
+        settingsModalOverlay.addEventListener('click', (e) => {
+            if (e.target === settingsModalOverlay) closeSettingsModal();
+        });
+    }
     if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
     if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
 
@@ -1505,7 +1528,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (confirm("Thao tác này sẽ đặt lại danh sách về file config.json gốc. Bạn có chắc không?")) {
                 loadAccounts(true);
                 showStatus('Đã tải lại từ config.json!');
-                closeModal();
+                closeSettingsModal();
             }
         });
     }
@@ -1575,9 +1598,165 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // ----------------------------------------------------
+    // 12. Kiểm tra & Cập nhật từ GitHub Release (Tag Semver)
+    // ----------------------------------------------------
+    const GITHUB_REPO = 'nguyenthanhphong0713/QuickLoginExtension';
+    const NATIVE_UPDATER_HOST = 'com.lumi.quicklogin.updater';
+    const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
+    const updateBanner = document.getElementById('updateBanner');
+    const updateBannerTitle = document.getElementById('updateBannerTitle');
+    const updateBannerSub = document.getElementById('updateBannerSub');
+    const openReleaseBtn = document.getElementById('openReleaseBtn');
+    const runUpdateBtn = document.getElementById('runUpdateBtn');
+    const checkUpdateBtn = document.getElementById('checkUpdateBtn');
+
+    let latestReleaseInfo = null;
+
+    function parseSemver(versionTag) {
+        const cleaned = String(versionTag || '')
+            .trim()
+            .replace(/^v/i, '')
+            .split('-')[0];
+        return cleaned.split('.').map((part) => parseInt(part, 10) || 0);
+    }
+
+    function compareSemver(remoteTag, localVersion) {
+        const remoteParts = parseSemver(remoteTag);
+        const localParts = parseSemver(localVersion);
+        const maxLen = Math.max(remoteParts.length, localParts.length, 3);
+        for (let i = 0; i < maxLen; i++) {
+            const r = remoteParts[i] || 0;
+            const l = localParts[i] || 0;
+            if (r > l) return 1;
+            if (r < l) return -1;
+        }
+        return 0;
+    }
+
+    function renderUpdateBanner(releaseInfo) {
+        if (!updateBanner || !releaseInfo) return;
+        const localVersion = chrome.runtime.getManifest().version;
+        const hasNewer = compareSemver(releaseInfo.tagName, localVersion) > 0;
+        if (!hasNewer) {
+            updateBanner.classList.remove('show');
+            return;
+        }
+        latestReleaseInfo = releaseInfo;
+        if (updateBannerTitle) {
+            updateBannerTitle.textContent = `Có bản mới ${releaseInfo.tagName} (hiện tại v${localVersion})`;
+        }
+        if (updateBannerSub) {
+            updateBannerSub.textContent = releaseInfo.name || 'Sẵn sàng cập nhật từ GitHub Release';
+        }
+        updateBanner.classList.add('show');
+    }
+
+    async function checkForGitHubUpdate(forceCheck = false) {
+        if (isEmbeddedIframe) return;
+        const localVersion = chrome.runtime.getManifest().version;
+
+        if (!forceCheck) {
+            const cached = await new Promise((resolve) => {
+                chrome.storage.local.get(['updateCheckCache'], (res) => resolve(res.updateCheckCache || null));
+            });
+            if (cached && cached.checkedAt && Date.now() - cached.checkedAt < UPDATE_CHECK_INTERVAL_MS && cached.release) {
+                renderUpdateBanner(cached.release);
+                return;
+            }
+        } else {
+            showStatus('Đang kiểm tra phiên bản trên GitHub...');
+        }
+
+        try {
+            const response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`, {
+                headers: { Accept: 'application/vnd.github+json' }
+            });
+            if (response.status === 404) {
+                if (forceCheck) showStatus('Chưa có bản Release nào trên GitHub.');
+                return;
+            }
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const data = await response.json();
+            const zipAsset = Array.isArray(data.assets)
+                ? data.assets.find((asset) => asset && typeof asset.name === 'string' && asset.name.endsWith('.zip'))
+                : null;
+
+            const releaseInfo = {
+                tagName: data.tag_name || '',
+                name: data.name || data.tag_name || '',
+                htmlUrl: data.html_url || `https://github.com/${GITHUB_REPO}/releases`,
+                zipUrl: (zipAsset && zipAsset.browser_download_url) || data.zipball_url || ''
+            };
+
+            chrome.storage.local.set({
+                updateCheckCache: {
+                    checkedAt: Date.now(),
+                    release: releaseInfo
+                }
+            });
+
+            renderUpdateBanner(releaseInfo);
+            if (forceCheck) {
+                if (compareSemver(releaseInfo.tagName, localVersion) > 0) {
+                    showStatus(`Tìm thấy bản mới ${releaseInfo.tagName}!`);
+                    closeSettingsModal();
+                } else {
+                    showStatus(`Bạn đang dùng bản mới nhất (v${localVersion}).`);
+                }
+            }
+        } catch (err) {
+            if (forceCheck) {
+                showStatus('Không thể kiểm tra cập nhật: ' + err.message, true);
+            }
+        }
+    }
+
+    if (openReleaseBtn) {
+        openReleaseBtn.addEventListener('click', () => {
+            const url = (latestReleaseInfo && latestReleaseInfo.htmlUrl) || `https://github.com/${GITHUB_REPO}/releases`;
+            chrome.tabs.create({ url });
+        });
+    }
+
+    if (runUpdateBtn) {
+        runUpdateBtn.addEventListener('click', () => {
+            if (!latestReleaseInfo) return;
+            runUpdateBtn.disabled = true;
+            runUpdateBtn.textContent = 'Đang chạy...';
+
+            chrome.runtime.sendNativeMessage(NATIVE_UPDATER_HOST, { action: 'run_update' }, (response) => {
+                if (!chrome.runtime.lastError && response && response.success) {
+                    showStatus('Cập nhật thành công! Đang tải lại extension...');
+                    setTimeout(() => chrome.runtime.reload(), 400);
+                    return;
+                }
+
+                runUpdateBtn.disabled = false;
+                runUpdateBtn.textContent = 'Cập nhật';
+                if (latestReleaseInfo.zipUrl) {
+                    chrome.tabs.create({ url: latestReleaseInfo.zipUrl });
+                } else {
+                    chrome.tabs.create({ url: latestReleaseInfo.htmlUrl });
+                }
+                showStatus('Đang tải gói Release (.zip). Chạy update.bat (hoặc giải nén đè) rồi Reload!');
+            });
+        });
+    }
+
+    if (checkUpdateBtn) {
+        checkUpdateBtn.addEventListener('click', () => {
+            checkForGitHubUpdate(true);
+        });
+    }
+
     // Bắt đầu nạp danh sách
     loadAccounts();
     loadProjects();
+    checkForGitHubUpdate(false);
 });
 
 // =========================================================================

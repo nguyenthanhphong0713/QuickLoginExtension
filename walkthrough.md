@@ -3,10 +3,15 @@
 ## Current Active Focus
 - **Branch:** `main`
 - **Working Tree:** Clean
-- **Current Version:** `v1.8.0` (`manifest.json`, `popup.html`)
-- **Active State:** Implemented Project Links Manager (`Tài khoản` / `Dự án` tabs, auto-recording on login with URL segment project naming, smart tab jump, pin/rename/delete, and `config.json` v2 export/import) in `popup.html` and `popup.js`.
+- **Current Version:** `v1.9.0` (`manifest.json`, `popup.html`)
+- **Active State:** Released `v1.9.0` with PixiJS-redesigned Lumi squircle bubble icon (`images/bubble-icon.png`), `update.bat` + Native Messaging Host updater, GitHub Release tag semver check + `#updateBanner`, and dedicated `#settingsModalOverlay`.
 
 ## Recent Milestones & Decisions
+
+### [2026-12-10] v1.9.0 — PixiJS Bubble Icon, Dedicated Settings Modal & GitHub Release Updater
+- Rendered a new Lumi crimson-ruby squircle emblem (`images/bubble-icon.png`) using PixiJS v8 and updated `content-bubble.js` to replace the Messenger-like blue circle.
+- Added `update.bat` (supports `git pull` or GitHub Release ZIP overwrite while preserving `config.json`) plus optional Native Messaging Host scripts (`updater-host.ps1`, `updater-host.bat`, `install-updater.bat`).
+- Added `nativeMessaging` permission in `manifest.json`, GitHub Releases `/releases/latest` semver tag check (`parseSemver`/`compareSemver`, 6h cache), `#updateBanner`, and `Check Update` button in `popup.html` / `popup.js`.
 
 ### [2026-12-04] Project Links Manager (`popup.html` / `popup.js` / `content.js`)
 - Added a 2-tab switcher (`Tài khoản` / `Dự án`) and a bottom-sheet Project Edit Modal (`#projectModalOverlay`) in `popup.html` for editing project title, URL, environment (`Dev`/`Staging`/`Prod`), default account, and `autoSubmit` mode (auto-login vs. fill-only).

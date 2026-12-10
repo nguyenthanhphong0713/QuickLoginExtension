@@ -111,3 +111,25 @@ QuickLoginExtension/
 5. Khi có bất kỳ thay đổi nào trong mã nguồn:
    - Nhấn nút **Reload 🔄** tại thẻ của Extension trong `chrome://extensions/`.
    - F5 lại trang web đang làm việc để tải lại Content Script mới.
+
+---
+
+## 🔄 Hướng dẫn cập nhật tự động qua GitHub Release (`update.bat`)
+
+Extension hỗ trợ kiểm tra phiên bản mới tự động theo **Release Tag** trên GitHub (`nguyenthanhphong0713/QuickLoginExtension`) và cập nhật theo 2 cách:
+
+### Cách 1: Chạy `update.bat` thủ công (Không cần cài đặt trước)
+1. Mở thư mục chứa extension (VD: `D:\QuickLoginExtension`).
+2. Double-click chạy file **`update.bat`**:
+   - Nếu máy có Git và thư mục là repo `.git`, script tự chạy `git pull origin main --ff-only`.
+   - Nếu không có Git, script tự tải gói `.zip` của **GitHub Release mới nhất**, giải nén ghi đè và **tự động giữ nguyên file `config.json` hiện có** của bạn.
+3. Sau khi cửa sổ báo hoàn tất, vào `chrome://extensions/` (hoặc `edge://extensions/`) và bấm **Reload 🔄**.
+
+### Cách 2: Cài đặt 1 lần để cập nhật 1-click & tự động Reload ngay trong Popup
+1. Truy cập `chrome://extensions/` (hoặc `edge://extensions/`), đảm bảo đã bật **Developer mode**.
+2. Tìm thẻ **Lumi QuickLogin ERP** và copy **ID** của extension (chuỗi 32 ký tự chữ cái).
+3. Mở thư mục `D:\QuickLoginExtension` và chạy file **`install-updater.bat`** *(chỉ cần chạy **1 lần duy nhất**, không cần quyền Admin)*.
+4. Dán **Extension ID** vừa copy vào cửa sổ dòng lệnh rồi nhấn **Enter**.
+5. Từ các lần sau:
+   - Khi có Release mới trên GitHub, Popup sẽ hiện banner thông báo ở đầu trang (hoặc bạn có thể bấm **Check Update** trong Cài đặt ⚙️).
+   - Bấm nút **Cập nhật** ngay trên banner → Extension tự chạy `update.bat` ngầm và **tự động Reload lại chính nó** với phiên bản mới nhất.

@@ -16,6 +16,7 @@
 
     const EXTENSION_ORIGIN = chrome.runtime.getURL('').replace(/\/$/, '');
     const POPUP_URL = chrome.runtime.getURL('popup.html');
+    const BUBBLE_ICON_URL = chrome.runtime.getURL('images/bubble-icon.png');
 
     // Quản lý các input đã gắn bubble: targetInput -> entry
     const attachedTargets = new Map();
@@ -151,10 +152,9 @@
                 left: 0;
                 width: ${BUBBLE_SIZE}px;
                 height: ${BUBBLE_SIZE}px;
-                border-radius: 9999px;
-                border: 1.5px solid rgba(255, 255, 255, 0.9);
-                background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-                color: #ffffff;
+                border-radius: 8px;
+                border: none;
+                background: transparent;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -162,20 +162,19 @@
                 margin: 0;
                 cursor: pointer;
                 pointer-events: auto;
-                box-shadow: 0 2px 6px rgba(37, 99, 235, 0.34), 0 1px 2px rgba(15, 23, 42, 0.14);
+                box-shadow: 0 2px 6px rgba(190, 18, 60, 0.28), 0 1px 2px rgba(15, 23, 42, 0.14);
                 transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
                             box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
-                            background 150ms ease,
                             opacity 120ms ease;
                 outline: none;
                 user-select: none;
+                overflow: hidden;
                 -webkit-tap-highlight-color: transparent;
             }
 
             .ql-bubble-btn:hover {
                 transform: scale(1.08);
-                background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-                box-shadow: 0 4px 12px rgba(37, 99, 235, 0.45), 0 0 0 3px rgba(59, 130, 246, 0.22);
+                box-shadow: 0 4px 12px rgba(225, 29, 72, 0.42), 0 0 0 2.5px rgba(244, 63, 94, 0.28);
             }
 
             .ql-bubble-btn:active {
@@ -183,24 +182,20 @@
             }
 
             .ql-bubble-btn:focus-visible {
-                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.4), 0 2px 8px rgba(37, 99, 235, 0.35);
+                box-shadow: 0 0 0 2.5px rgba(225, 29, 72, 0.5), 0 2px 8px rgba(225, 29, 72, 0.35);
             }
 
             .ql-bubble-btn.ql-active {
-                background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
-                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.28), 0 4px 12px rgba(37, 99, 235, 0.42);
+                box-shadow: 0 0 0 2.5px rgba(225, 29, 72, 0.45), 0 4px 12px rgba(225, 29, 72, 0.38);
             }
 
-            .ql-bubble-btn svg {
-                width: 15px;
-                height: 15px;
+            .ql-bubble-btn img {
+                width: 100%;
+                height: 100%;
                 display: block;
-                filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15));
-                transition: transform 150ms ease;
-            }
-
-            .ql-bubble-btn:hover svg {
-                transform: scale(1.06);
+                object-fit: cover;
+                border-radius: 8px;
+                pointer-events: none;
             }
 
             .ql-popover {
@@ -302,11 +297,7 @@
         button.setAttribute('aria-label', 'Mở Lumi QuickLogin ERP');
         button.setAttribute('aria-expanded', 'false');
         button.title = 'Lumi QuickLogin ERP — Chọn tài khoản nhanh';
-        button.innerHTML = `
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M13 2L4.09 12.69A1 1 0 0 0 4.86 14.3H11l-1 7.7 8.91-10.69A1 1 0 0 0 18.14 9.7H12L13 2z"/>
-            </svg>
-        `;
+        button.innerHTML = `<img src="${BUBBLE_ICON_URL}" alt="Lumi QuickLogin ERP">`;
 
         const popover = document.createElement('div');
         popover.className = 'ql-popover';

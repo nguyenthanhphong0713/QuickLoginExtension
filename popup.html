@@ -697,6 +697,90 @@
             cursor: pointer;
             flex-shrink: 0;
         }
+
+        /* GitHub Update Banner */
+        .update-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 6px 16px 0;
+            padding: 7px 10px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(59, 130, 246, 0.1));
+            border: 1px solid rgba(16, 185, 129, 0.32);
+            flex-shrink: 0;
+        }
+
+        .update-banner.show {
+            display: flex;
+        }
+
+        .update-banner-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            gap: 1px;
+        }
+
+        .update-banner-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .update-banner-sub {
+            font-size: 10.5px;
+            color: var(--text-muted);
+        }
+
+        .update-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .btn-update-now {
+            background: var(--primary-gradient);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 5px 9px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.14s ease, opacity 0.14s ease;
+        }
+
+        .btn-update-now:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .btn-update-now:disabled {
+            opacity: 0.6;
+            cursor: wait;
+            transform: none;
+        }
+
+        .btn-update-release {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 5px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-update-release:hover {
+            background: var(--bg-card-hover);
+        }
             cursor: pointer;
             transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
             box-shadow: 0 2px 8px var(--primary-glow);
@@ -928,7 +1012,8 @@
            ---------------------------------------------------- */
         body.is-bubble-mode .header,
         body.is-bubble-mode .session-status-bar,
-        body.is-bubble-mode .toolbar {
+        body.is-bubble-mode .toolbar,
+        body.is-bubble-mode .update-banner {
             display: none !important;
         }
 
@@ -1744,6 +1829,18 @@
         <span class="session-status-text" id="mainTitle">Đang kiểm tra phiên đăng nhập...</span>
     </div>
 
+    <!-- 2b. GitHub Release Update Banner -->
+    <div class="update-banner" id="updateBanner" role="status">
+        <div class="update-banner-info">
+            <span class="update-banner-title" id="updateBannerTitle">Có phiên bản mới</span>
+            <span class="update-banner-sub" id="updateBannerSub">Sẵn sàng cập nhật từ GitHub Release</span>
+        </div>
+        <div class="update-banner-actions">
+            <button type="button" class="btn-update-release" id="openReleaseBtn" title="Xem Release trên GitHub">Chi tiết</button>
+            <button type="button" class="btn-update-now" id="runUpdateBtn" title="Chạy cập nhật (Native Host hoặc tải ZIP)">Cập nhật</button>
+        </div>
+    </div>
+
     <!-- 3. Toolbar (Switch User + Clear Cache + Icon Picker) -->
     <div class="toolbar">
         <button class="tool-btn" id="switchUserBtn" title="Chuyển đổi User Hỗ trợ (Arito Portal)">
@@ -1828,7 +1925,7 @@
             <span id="accountCountLabel">Đang tải...</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
-            <span class="footer-version">v1.8.0 • Lumi QuickLogin</span>
+            <span class="footer-version">v1.9.0 • Lumi QuickLogin</span>
             <div class="view-mode-switch" id="viewModeSwitch" role="group" aria-label="Chế độ hiển thị">
                 <button type="button" class="view-mode-btn" data-view-mode="standard" title="Chế độ chuẩn (1 cột)" aria-label="Chế độ chuẩn">
                     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -1931,15 +2028,38 @@
                     <span>Lưu tài khoản</span>
                 </button>
             </div>
+        </div>
+    </div>
 
-            <div class="extra-actions">
-                <button class="btn-outline" id="resetConfigBtn" title="Tải lại từ file config.json gốc">
-                    <img class="ui-icon" src="images/ui/reset.png" alt="">
-                    <span>Tải lại gốc</span>
+    <!-- 7c. Modal Cài đặt (Quản lý JSON & Cập nhật) -->
+    <div class="modal-overlay" id="settingsModalOverlay">
+        <div class="modal-sheet" id="settingsSection">
+            <div class="modal-drag-handle"></div>
+            <div class="modal-header">
+                <h4 class="modal-title">Cài đặt &amp; Dữ liệu</h4>
+                <button class="icon-btn" id="closeSettingsModalBtn" aria-label="Close">
+                    <img class="ui-icon" src="images/ui/close.png" alt="Close">
                 </button>
-                <button class="btn-outline" id="exportConfigBtn" title="Tải xuống file config.json">
-                    <img class="ui-icon" src="images/ui/export.png" alt="">
-                    <span>Xuất JSON</span>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Sao lưu &amp; Khôi phục (config.json)</label>
+                <div class="extra-actions" style="border-top: none; padding-top: 2px;">
+                    <button class="btn-outline" id="resetConfigBtn" title="Tải lại từ file config.json gốc">
+                        <img class="ui-icon" src="images/ui/reset.png" alt="">
+                        <span>Tải lại gốc</span>
+                    </button>
+                    <button class="btn-outline" id="exportConfigBtn" title="Tải xuống file config.json">
+                        <img class="ui-icon" src="images/ui/export.png" alt="">
+                        <span>Xuất JSON</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Cập nhật từ GitHub Release</label>
+                <button class="btn-outline" id="checkUpdateBtn" style="width: 100%;" title="Kiểm tra phiên bản mới từ GitHub Release">
+                    <span>Kiểm tra cập nhật ngay</span>
                 </button>
             </div>
         </div>

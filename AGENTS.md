@@ -2,7 +2,7 @@
 
 ## 1. Project Overview & Tech Stack
 
-**Lumi QuickLogin ERP** (v1.8.0) is a Chrome/Edge Browser Extension built on **Manifest V3** using **Vanilla JavaScript (ES6+)**, **HTML5/CSS3**, and **CryptoJS (AES-256)** with **no external runtime bundler**.
+**Lumi QuickLogin ERP** (v1.9.0) is a Chrome/Edge Browser Extension built on **Manifest V3** using **Vanilla JavaScript (ES6+)**, **HTML5/CSS3**, and **CryptoJS (AES-256)** with **no external runtime bundler**.
 
 ### Core Capabilities
 - **Multi-Account Switching & Auto-Fill**: Manages accounts across environments (`Dev`, `Staging`, `Prod`) in `chrome.storage.local` and auto-fills login forms on standard and SPA pages (React, Angular, Vue) via Native Value Setter.
