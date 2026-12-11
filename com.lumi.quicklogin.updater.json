@@ -1,0 +1,9 @@
+﻿{
+    "path":  "D:\\QuickLoginExtension\\updater-host.bat",
+    "description":  "Lumi QuickLogin ERP Updater Host",
+    "name":  "com.lumi.quicklogin.updater",
+    "allowed_origins":  [
+                            "chrome-extension://ohgllncigeikjkeoeknhdcjlhimkflkb/"
+                        ],
+    "type":  "stdio"
+}
